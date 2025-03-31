@@ -34,19 +34,22 @@ The purpose of Design Principles is to guide decision making during build. Desig
 - *via Audit trails for knowledge blending*: Track how and when knowledge crosses boundaries
 
 #### B. Design Must Have for all Synergistic Intelligence Bots!
-**5. Multi-Modal Synergy**  
-- Enable seamless switching across text, visuals, voice, and data—each used where it best supports cognition.
-**6. Purpose-Guided Reasoning**  
-- Keep conversations oriented toward outcomes—whether exploration, decision, or insight.
-**7. Trust Through Transparency**  
+
+**5. Multi-Modal Synergy**     
+- Enable seamless switching across text, visuals, voice, and data—each used where it best supports cognition.    
+
+**6. Purpose-Guided Reasoning**          
+- Keep conversations oriented toward outcomes—whether exploration, decision, or insight.    
+
+**7. Trust Through Transparency**     
 - Expose reasoning paths, data sources, and knowledge boundaries. Let users know _what the system knows_—and more importantly, what it doesn’t
 
 #### C. Well Architected 
 The good architecture principles apply to all systems. Refer [AWS Well Architected Framework](https://aws.amazon.com/architecture/well-architected)
 
-- **6. Operational Excellence**: Run and monitor systems effectively. Continuously improve operations through automation, observability, and learning from failures
-- **7. Security**: Protect data, systems, and assets. Implement strong identity controls, encryption, and automated responses to security events
-- **8. Reliability**: Ensure workloads perform as intended under all conditions. Design for failure, automatic recovery, and scalability
-- **9. Performance Efficiency**: Use resources efficiently and scale to meet demands. Choose the right technologies and monitor for performance
-- **10. Cost Optimization**: Avoid unnecessary costs. Use a consumption-based model, monitor usage, and optimize over time
-- **11. Sustainability**: Minimize environmental impact. Select energy-efficient resources and optimize workloads for lower carbon usage.
+- **8. Operational Excellence**: Run and monitor systems effectively. Continuously improve operations through automation, observability, and learning from failures
+- **9. Security**: Protect data, systems, and assets. Implement strong identity controls, encryption, and automated responses to security events
+- **10. Reliability**: Ensure workloads perform as intended under all conditions. Design for failure, automatic recovery, and scalability
+- **11. Performance Efficiency**: Use resources efficiently and scale to meet demands. Choose the right technologies and monitor for performance
+- **12. Cost Optimization**: Avoid unnecessary costs. Use a consumption-based model, monitor usage, and optimize over time
+- **13. Sustainability**: Minimize environmental impact. Select energy-efficient resources and optimize workloads for lower carbon usage.
