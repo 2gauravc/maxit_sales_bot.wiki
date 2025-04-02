@@ -1,0 +1,143 @@
+## Design of Maxit 
+
+Maxit design has the following high level concepts. 
+
+### 1. Agents 
+Maxit will be exposed to the user in the form of **Agents**. An Agent will represent a role - e.g. RM. 
+  a) 3 Agents to begin with - RM, Team Lead, Product Advisor
+
+### 2. Frameworks
+Agents will own and execute **Frameworks**. A framework is a high-level intent-driven workflow or analysis strategy
+- User-facing, intent-mapped
+- E.g. Peer Comparison, Debt Analysis, Coverage Opportunity
+- Composed of multiple Tasks
+- Owned by a top-level Agent (like RM Agent)
+
+### 3. Tasks
+A Framework has one or more **Tasks**. A task is a specific analytical unit inside a framework
+- Represents one check, comparison, or metric evaluation
+- E.g. Revenue Comparison, Cost Structure Comparison, Margin Benchmarking
+- Is reusable across frameworks
+- May have task-level metadata (e.g. scoring thresholds)
+
+### 4. Blueprints 
+4. A Task may have one or more **Blueprints**. Blueprint is the execution logic for a task. 
+- Blueprint defines the Input->Processing->Output
+- There can be multiple blueprints for a given Task (e.g. by Industry or even by user)
+- Blueprints are pluggable, versioned, testable
+For Example: 
+```plaintext
+RM Agent 
+    ↳ Framework: "Peer Comparison"
+        ↳ Task: "Revenue Comparison"
+              ↳ Blueprint: "rev_compare_saas_v1"
+              ↳ Blueprint: "rev_compare_mfg_v2"
+        ↳ Task: "Cost Structure Comparison"
+              ↳ Blueprint: "costs_mfg_v1"
+
+    ↳ Framework: "Debt Profile Analysis"
+        ↳ Task: "Leverage Check"
+              ↳ Blueprint: "debt_to_ebitda_check_v1"
+              ↳ Blueprint: "debt_to_equity_check_v1"
+        ↳ Task: "Maturity Risk"
+              ↳ Blueprint: "bond_maturity_analysis_v1"
+```
+### 5. Data  
+Blueprints will need **Data** as input in order to process and generate an output. The data dependency is defined in the Task first: 
+    a) Tasks declare the data requirements — so the system can validate, orchestrate, and explain before execution
+    b) e.g Tasks say: “To do revenue comparison, I need ARs + C360”. Blueprints say: “Given these ARs and C360, here’s the prompt/model logic to run” 
+
+Task responsibility (declarative)
+  Says: “I need Annual Reports for the customer and peers”
+  At most, it might specify:
+    Data type (e.g. ARs, C360, transactions)
+    Entities (customer, peer group)
+    Optional filters (e.g. last 2 years)
+❌ Task does not specify:
+  Exact companies (Broadcom, Micron)
+  Exact years (2024, 2025)
+
+Declarative Example for Task "revenue comparison"
+```json
+{
+  "task_id": "revenue_comparison",
+  "required_data": [
+    "internal/c360/customer/{id}",
+    "external/ar/company/{id}",
+    "external/ar/company/{peer_ids}"
+  ]
+}
+```
+
+Blueprint responsibility (procedural)
+Given:
+- Customer ID (e.g. ABC)
+- Peer group metadata
+It:
+- Determines peer list (via metadata or lookup)
+- Resolves available ARs
+- Picks best ones based on:
+  Recency, Completeness, Licensing
+- May even fallback or skip peers based on policy (e.g. Peer X's AR exists, but RM A cannot use it, OR Task requires summarization that the license does not permit)
+
+Procedural example for Blueprint: 
+
+```json
+{
+  "blueprint_id": "rev_compare_saas_v1",
+  "task_id": "revenue_comparison",
+  "industry": "SaaS",
+  "input_schema": ["ar_documents", "c360_data", "peer_group"],
+  
+  "processing_pipeline": [
+    {
+      "step": "extract_revenue_metrics",
+      "type": "function",
+      "function_ref": "revenue_utils.extract_growth_metrics",
+      "input_keys": ["ar_documents"],
+      "output_keys": ["revenue_growth_table"]
+    },
+    {
+      "step": "generate_insight",
+      "type": "llm",
+      "model": "claude-v3",
+      "prompt_template": "peer_revenue_comparison_v1.txt",
+      "input_keys": ["revenue_growth_table", "peer_group", "customer_name"],
+      "output_keys": ["insight_text"]
+    }
+  ],
+  
+  "output_schema": ["insight_text", "chart_data"],
+  "confidence_threshold": 0.8,
+  "fallback_policy": {
+    "min_peers_required": 3,
+    "on_peer_data_missing": "skip_and_flag",
+    "on_low_confidence": "warn"
+  }
+}
+```
+### 6. Namespaces 
+a) Data will live in **Namespaces** 
+
+Data namespaces are structured labels that define the logical boundaries, access rules, and retrieval scope for different types of data used by agents, tasks, and blueprints.
+
+Top-Level Namespace: by Source    
+
+| Namespace	| Description |
+|-----------|-------------|
+|external/ar|	Public annual reports|
+|external/news|	Curated or scraped news articles|
+|internal/c360|	Internal structured customer data|
+|internal/txn |	Transaction data (e.g., payments, usage, trade data)|
+|internal/insights|	Generated insights and blueprints outcomes|
+|internal/insights/customer/<cust-id>|Insights generated for a given customer|
+|internal/insights/industry/<industry-id>|Insights generated for a given industry|
+|internal/users/<rm-id>	| Shared workspace or saved insights for a specific RM. RMs scratchpad|
+
+Notes: 
+- internal/ and internal/ namespaces are kept separate due to separate authorization rules 
+- If internal/ and external/ data is combined to generate insights, the combined results will be stored in the internal/ namespace
+
+### 7. Router 
+
+Maxit will have a **Task Router** that will translate a user question on a sequence of Tasks to be executed 
