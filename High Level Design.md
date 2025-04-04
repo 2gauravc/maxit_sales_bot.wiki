@@ -4,13 +4,13 @@ Maxit design has the following high level concepts.
 
 ### 1. Agents 
 Maxit will be exposed to the user in the form of **Agents**. An Agent will represent a role - e.g. RM. 
-  a) 3 Agents to begin with - RM, Team Lead, Product Advisor
+  a) Maxit will have 3 Agents to begin with - RM Agent, Team Lead Agent, and Product Advisor Agent
 
 ### 2. Frameworks
 Agents will own and execute **Frameworks**. A framework is a high-level intent-driven workflow or analysis strategy
 - User-facing, intent-mapped
-- E.g. Peer Comparison, Debt Analysis, Coverage Opportunity
-- Composed of multiple Tasks
+- E.g. Peer Comparison, Debt Analysis, Financing Opportunity
+- Composed of multiple Tasks (see below)
 - Owned by a top-level Agent (like RM Agent)
 
 ### 3. Tasks
@@ -23,6 +23,7 @@ A Framework has one or more **Tasks**. A task is a specific analytical unit insi
 ### 4. Blueprints 
 4. A Task may have one or more **Blueprints**. Blueprint is the execution logic for a task. 
 - Blueprint defines the Input->Processing->Output
+- Execution steps (with details)
 - There can be multiple blueprints for a given Task (e.g. by Industry or even by user)
 - Blueprints are pluggable, versioned, testable
 For Example: 
@@ -43,21 +44,22 @@ RM Agent
               ↳ Blueprint: "bond_maturity_analysis_v1"
 ```
 ### 5. Data  
-Blueprints will need **Data** as input in order to process and generate an output. The data dependency is defined in the Task first: 
-    a) Tasks declare the data requirements — so the system can validate, orchestrate, and explain before execution
-    b) e.g Tasks say: “To do revenue comparison, I need ARs + C360”. Blueprints say: “Given these ARs and C360, here’s the prompt/model logic to run” 
+Blueprints will need **Data** as input in order to process and generate an output. The data dependency is defined in the Task first:     
+a) Tasks declare the data requirements — so the system can validate, orchestrate, and explain before execution    
+b) e.g Tasks say: “To do revenue comparison, I need ARs + C360”. 
+c) Blueprints say: “Given these ARs and C360, here’s the prompt/model logic to run”  
+d) Task responsibility (declarative)  
+  - Says: “I need Annual Reports for the
+        customer and peers”
+  - At most, it will specify:   
+    - Data type (e.g. ARs, C360, transactions)   
+    - Entities (customer, peer group)   
+    - Optional filters (e.g. last 2 years)  
+  - Task will not specify:   
+    - Exact companies (Broadcom, Micron)   
+    - Exact years (2024, 2025)
 
-Task responsibility (declarative)
-  Says: “I need Annual Reports for the customer and peers”
-  At most, it might specify:
-    Data type (e.g. ARs, C360, transactions)
-    Entities (customer, peer group)
-    Optional filters (e.g. last 2 years)
-❌ Task does not specify:
-  Exact companies (Broadcom, Micron)
-  Exact years (2024, 2025)
-
-Declarative Example for Task "revenue comparison"
+e) Declarative Example for Task "revenue comparison"   
 ```json
 {
   "task_id": "revenue_comparison",
@@ -68,17 +70,12 @@ Declarative Example for Task "revenue comparison"
   ]
 }
 ```
-
-Blueprint responsibility (procedural)
-Given:
-- Customer ID (e.g. ABC)
-- Peer group metadata
-It:
-- Determines peer list (via metadata or lookup)
-- Resolves available ARs
-- Picks best ones based on:
-  Recency, Completeness, Licensing
-- May even fallback or skip peers based on policy (e.g. Peer X's AR exists, but RM A cannot use it, OR Task requires summarization that the license does not permit)
+f) Blueprint responsibility (procedural)
+  Given:Customer ID (e.g. ABC), Peer group metadata determine:
+  - Peer list (via metadata lookup)
+  - Resolves available ARs
+  - Picks best ones based on: Recency Completeness, Licensing
+  - May even fallback or skip peers based on policy (e.g. Peer X's AR exists, but RM A cannot use it, OR Task requires summarization that the content license does not permit)
 
 Procedural example for Blueprint: 
 
@@ -121,8 +118,9 @@ a) Data will live in **Namespaces**
 
 Data namespaces are structured labels that define the logical boundaries, access rules, and retrieval scope for different types of data used by agents, tasks, and blueprints.
 
-Top-Level Namespace: by Source    
+- Top-Level Namespace: by Source (external/internal)
 
+Examples of namespaces:
 | Namespace	| Description |
 |-----------|-------------|
 |external/ar|	Public annual reports|
@@ -135,9 +133,35 @@ Top-Level Namespace: by Source
 |internal/users/<rm-id>	| Shared workspace or saved insights for a specific RM. RMs scratchpad|
 
 Notes: 
-- internal/ and internal/ namespaces are kept separate due to separate authorization rules 
+- internal/ and external/ namespaces are kept separate due to separate authorization rules 
 - If internal/ and external/ data is combined to generate insights, the combined results will be stored in the internal/ namespace
+
+### 8. Shared Services Layer 
+
+Hosts logic that’s not specific to any one agent but is essential for all agents to function intelligently. For example: 
+
+- customer_resolver.resolve
+- get_peers 
+- get_namespace 
+- evaluate_policy 
+
+**To do. This needs to be structured as classes/methods or modules/functions, or microservce/action.** 
 
 ### 7. Router 
 
 Maxit will have a **Task Router** that will translate a user question on a sequence of Tasks to be executed 
+
+The Task Router is a system component that selects the right Tasks and Blueprints to execute based on:
+
+- User input (intent)   
+- Agent type   
+- Available data   
+Access policies
+User preferences or metadata (e.g., industry)
+
+Responsibility of the Task Router
+|Step	| What it Determines|
+|-----|-------------------|
+|1.|Framework Selection	Based on user intent, agent type, and context (e.g. "This looks like Peer Comparison + Debt Analysis")|
+|2.|Task Selection	Based on available data, policy, and Framework definition|
+|3.|Blueprint Selection	Based on task + user profile (e.g. industry, preferred model)|
