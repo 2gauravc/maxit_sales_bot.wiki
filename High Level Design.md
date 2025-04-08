@@ -20,6 +20,17 @@ A Framework has one or more **Tasks**. A task is a specific analytical unit insi
 - Is reusable across frameworks
 - May have task-level metadata (e.g. scoring thresholds)
 
+Tasks trigger follow-up actions: 
+
+{
+  "task_id": "financing_trigger_flag",
+  "suggested_actions": [
+    { "type": "notify_rm", "label": "Alert RM about likely financing need" },
+    { "type": "create_followup_task", "label": "Recommend peer funding analysis" }
+  ]
+}
+
+
 ### 4. Blueprints 
 4. A Task may have one or more **Blueprints**. Blueprint is the execution logic for a task. 
 - Blueprint defines the Input->Processing->Output
