@@ -14,22 +14,12 @@ Agents will own and execute **Frameworks**. A framework is a high-level intent-d
 - Owned by a top-level Agent (like RM Agent)
 
 ### 3. Tasks
+
 A Framework has one or more **Tasks**. A task is a specific analytical unit inside a framework
 - Represents one check, comparison, or metric evaluation
 - E.g. Revenue Comparison, Cost Structure Comparison, Margin Benchmarking
 - Is reusable across frameworks
 - May have task-level metadata (e.g. scoring thresholds)
-
-Tasks trigger follow-up actions: 
-
-{
-  "task_id": "financing_trigger_flag",
-  "suggested_actions": [
-    { "type": "notify_rm", "label": "Alert RM about likely financing need" },
-    { "type": "create_followup_task", "label": "Recommend peer funding analysis" }
-  ]
-}
-
 
 ### 4. Blueprints 
 4. A Task may have one or more **Blueprints**. Blueprint is the execution logic for a task. 
@@ -54,11 +44,12 @@ RM Agent
         ↳ Task: "Maturity Risk"
               ↳ Blueprint: "bond_maturity_analysis_v1"
 ```
+
 ### 5. Data  
 Blueprints will need **Data** as input in order to process and generate an output. The data dependency is defined in the Task first:     
 a) Tasks declare the data requirements — so the system can validate, orchestrate, and explain before execution    
-b) e.g Tasks say: “To do revenue comparison, I need ARs + C360”. 
-c) Blueprints say: “Given these ARs and C360, here’s the prompt/model logic to run”  
+b) e.g Tasks say: “To do revenue comparison, I need ARs + C360”.   
+c) Blueprints say: “Given these ARs and C360, here’s the prompt/model logic to run”    
 d) Task responsibility (declarative)  
   - Says: “I need Annual Reports for the
         customer and peers”
@@ -125,6 +116,7 @@ Procedural example for Blueprint:
 }
 ```
 ### 6. Namespaces 
+
 a) Data will live in **Namespaces** 
 
 Data namespaces are structured labels that define the logical boundaries, access rules, and retrieval scope for different types of data used by agents, tasks, and blueprints.
@@ -147,17 +139,6 @@ Notes:
 - internal/ and external/ namespaces are kept separate due to separate authorization rules 
 - If internal/ and external/ data is combined to generate insights, the combined results will be stored in the internal/ namespace
 
-### 8. Shared Services Layer 
-
-Hosts logic that’s not specific to any one agent but is essential for all agents to function intelligently. For example: 
-
-- customer_resolver.resolve
-- get_peers 
-- get_namespace 
-- evaluate_policy 
-
-**To do. This needs to be structured as classes/methods or modules/functions, or microservce/action.** 
-
 ### 7. Router 
 
 Maxit will have a **Task Router** that will translate a user question on a sequence of Tasks to be executed 
@@ -176,3 +157,41 @@ Responsibility of the Task Router
 |1.|Framework Selection	Based on user intent, agent type, and context (e.g. "This looks like Peer Comparison + Debt Analysis")|
 |2.|Task Selection	Based on available data, policy, and Framework definition|
 |3.|Blueprint Selection	Based on task + user profile (e.g. industry, preferred model)|
+
+### 8. Shared Services Layer 
+
+Hosts logic that’s not specific to any one agent but is essential for all agents to function intelligently. For example: 
+
+- customer_resolver.resolve
+- get_peers 
+- get_namespace 
+- evaluate_policy 
+
+**To do. This needs to be structured as classes/methods or modules/functions, or microservce/action.** 
+
+### 9 . Actions 
+
+Agent needs to act. 
+
+✅ Tasks = Maxit’s “brain” (analysis, reasoning)
+✅ Actions = Maxit’s “arms & legs” (doing, triggering, executing)
+
+Action examples
+: 
+1. Save to Client Intelligence - As interesting analysis 
+2. Save to Client Intelligence - As Opportunity 
+3. Start a Teams chat (with..)
+4. Send email with this analysis 
+5. Schedule a  meeting to talk about this (with..)
+6. Prepare a pitch deck (financing) 
+
+
+### 10. Platform Capabilities (generic) 
+
+Examples: 
+
+1.Save / load blueprints 
+2.Store user feedback 
+3.Maintain chat sessions 
+4. Search for text in previous chat sessions
+5. Find all blueprints fro a given intent (available to user) 
