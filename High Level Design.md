@@ -3,8 +3,17 @@
 Maxit design has the following high level concepts. 
 
 ### 1. Agents 
+
 Maxit will be exposed to the user in the form of **Agents**. An Agent will represent a role - e.g. RM. 
   a) Maxit will have 3 Agents to begin with - RM Agent, Team Lead Agent, and Product Advisor Agent
+
+In the future Maxit can have a Multi Agent System (MAS) with an agent hierarchy. The Sub agents can be: 
+
+a) Domain Based - Client, Industry, Relationship OR 
+b) Function based - e.g Annual Report Processing Agent. 
+
+For the near future the sub-agents (domain or functional) will just be internal execution helpers — no need to elevate them as "core concepts".
+
 
 ### 2. Frameworks
 Agents will own and execute **Frameworks**. A framework is a high-level intent-driven workflow or analysis strategy
@@ -148,8 +157,8 @@ The Task Router is a system component that selects the right Tasks and Blueprint
 - User input (intent)   
 - Agent type   
 - Available data   
-Access policies
-User preferences or metadata (e.g., industry)
+- Access policies
+- User preferences or metadata (e.g., industry)
 
 Responsibility of the Task Router
 |Step	| What it Determines|
@@ -160,12 +169,13 @@ Responsibility of the Task Router
 
 ### 8. Shared Services Layer 
 
-Hosts logic that’s not specific to any one agent but is essential for all agents to function intelligently. For example: 
+Logic that is stateless, reusable, and agent-agnostic
+Designed to support resolution, retrieval, policy evaluation, and orchestration
 
-- customer_resolver.resolve
-- get_peers 
-- get_namespace 
-- evaluate_policy 
+1. customer_resolver.resolve
+2. get_peers 
+3. get_namespace 
+4. evaluate_policy 
 
 **To do. This needs to be structured as classes/methods or modules/functions, or microservce/action.** 
 
@@ -193,5 +203,5 @@ Examples:
 1.Save / load blueprints 
 2.Store user feedback 
 3.Maintain chat sessions 
-4. Search for text in previous chat sessions
-5. Find all blueprints fro a given intent (available to user) 
+4.Search for text in previous chat sessions
+5.Find all blueprints for a given intent (available to user) 
