@@ -5,7 +5,12 @@ The initial capability layer Maxit exposes to RMs.
 
 Maxit will be exposed to the user in the form of **Agents**. An Agent will represent a role - e.g. RM. 
   a) Maxit will have 1 Agent to begin with - the RM Agent
-  b) Next Maxit will introduce two mroe agents - Team Lead Agent, and Product Advisor Agent
+
+<img src="images/agentic_layers.jpeg" alt="Image Description" width="400" height="200">
+
+- If you think about it in this frame, the RM agent is at the 'Planner' layer
+- There will be two more 'Planner' agents for Maxit - Team Lead Agent, and Product Advisor Agent
+- In the future Maxit can have a Multi Agent System (MAS) with more 'agent' layer agents
 
 ### 2. Frameworks
 
@@ -156,5 +161,5 @@ Tasks: Global Task Registry for MVP-1
 
 1. Save to Client Intelligence - As interesting analysis 
 2. Save to Client Intelligence - As Opportunity 
-3. Send email with this analysis 
+3. Send email with this analysis (using [Composio](https://composio.dev/tools?category=Collaboration+%26+Communication))
 
