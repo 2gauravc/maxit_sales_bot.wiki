@@ -205,3 +205,36 @@ Examples:
 3.Maintain chat sessions 
 4.Search for text in previous chat sessions
 5.Find all blueprints for a given intent (available to user) 
+
+### Maxit Reasoning Framework (MRF) 
+*Generic flow of the bot's response to a user question*
+
+**Illustration**: _What are the key risks facing Broadcom?_
+
+## 🧠 Maxit Reasoning Framework – Execution Mapping
+
+|Sr.| Step / Condition | Shared Service| Input(s)| Output(s)| Notes / GAP |
+|---|------------------|---------------|---------|----------|-------------|
+|1. |Extract entity name(s)|❌ GAP – needs service|user_query|[entity_name1, entity_name2...]|Mutiple entities possible|
+|2. |Match entity name to customer/ticker|`customer_resolver.resolve()`|user_query|[entity_name1, entity_name2..]|[{entity_name1,customer_id, ticker}, {entity_name2...}]| Need complex json for multiple IDs| 
+|3. | Match user intent to existing framework| ❌ GAP – needs service| User_query| [Framework ID, confidence] | Intent matching logic not yet implemented |
+|4. | Develop framework 'on the fly' | ❌ GAP – needs service| User_query| [{Task_#, Task_name, Task_description}, {Task_#,...}] | Use reasoning model|
+|5. | Match 'on the fly' task to existing tasklist|❌ GAP – needs service| [{Task_#, Task_name, Task_description}, {Task_#,...}] | [{Task_#, Task_name, matching_task_ID}, {Task_#,...}] | Smart semantic matching|
+|6. | Get relevant namespaces for intent |  ❌ GAP – needs service| [{Task_#, Task_name, matching_task_ID}, {Task_#,...}] | [{namespace_1, namespace_2, ...}]
+|7. | Construct full namespace | `get_namespace`| [{matching_task_ID_1, matching_task_ID_2, ...}, {{entity_name1,customer_id, ticker}, {entity_name2...}}]] | ["namespace_1", "namespace_2"....] | |
+|7.| List data available in namespace | `list_available_data` | `cust_id`, task ID | List of available namespaces | Used before execution|
+
+|6. | Get customer metadata | `customer_resolver.get_customer_metadata()` | `[cust_id1,cust_id2...]`| `[{Industry:XXX}, {Peers:YY, ZZ}, {RM: ccc}`| Get the customer metadata |
+|7.| Validate peer group  | `validate_peer_set` | [{Peers:YY, ZZ}, static: min_peer_count] | True / False | Required before peer-based task proceeds|
+
+
+| Validate data availability             | `namespace_manager`      | Required namespaces                          | Pass / Fail                                 |                                               |
+| Evaluate policy                        | `policy_engine`          | Namespace, user_id                           | Allow / Deny                                | Includes licensing, visibility checks     |
+| Redact or summarize if required        | `policy_engine`          | Text, namespace                              | Cleaned or summarized version               | If license does not allow full view       |
+| Run blueprint                          | `blueprint_runner`       | Blueprint ID, input data                     | Insight output, confidence score            | Includes fallback logic                   |
+| Fill LLM prompt                        | `prompt_filler`          | Template ID, variables                       | Prompt string                               | Used inside blueprint                     |
+| Generate LLM response                  | `prompt_filler`          | Prompt, model                                | LLM output                                  | LLM-based blueprint output step           |
+| Trigger action                         | `action_dispatcher`      | Action type, payload                         | Acknowledgment, status                      | e.g. Save, Notify, Email                  |
+| Log action outcome                     | `action_dispatcher`      | Action ID, result                            | Log entry                                   |                                             |
+| Record user feedback                   | `feedback_logger`        | Task ID, rating                              | Feedback log                                | Optional but useful                       |
+| Summarize feedback                     | `feedback_logger`        | Agent ID                                     | Feedback summary                            |                                             |
