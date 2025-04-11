@@ -213,20 +213,24 @@ Examples:
 
 ## 🧠 Maxit Reasoning Framework – Execution Mapping
 
-|Sr.| Step / Condition | Shared Service| Input(s)| Output(s)| Notes / GAP |
-|---|------------------|---------------|---------|----------|-------------|
-|1. |Extract entity name(s)|❌ GAP – needs service|user_query|[entity_name1, entity_name2...]|Mutiple entities possible|
-|2. |Match entity name to customer/ticker|`customer_resolver.resolve()`|user_query|[entity_name1, entity_name2..]|[{entity_name1,customer_id, ticker}, {entity_name2...}]| Need complex json for multiple IDs| 
-|3. | Match user intent to existing framework| ❌ GAP – needs service| User_query| [Framework ID, confidence] | Intent matching logic not yet implemented |
-|4. | Develop framework 'on the fly' | ❌ GAP – needs service| User_query| [{Task_#, Task_name, Task_description}, {Task_#,...}] | Use reasoning model|
-|5. | Match 'on the fly' task to existing tasklist|❌ GAP – needs service| [{Task_#, Task_name, Task_description}, {Task_#,...}] | [{Task_#, Task_name, matching_task_ID}, {Task_#,...}] | Smart semantic matching|
-|6. | Get relevant namespaces for intent |  ❌ GAP – needs service| [{Task_#, Task_name, matching_task_ID}, {Task_#,...}] | [{namespace_1, namespace_2, ...}]
-|7. | Construct full namespace | `get_namespace`| [{matching_task_ID_1, matching_task_ID_2, ...}, {{entity_name1,customer_id, ticker}, {entity_name2...}}]] | ["namespace_1", "namespace_2"....] | |
-|7.| List data available in namespace | `list_available_data` | `cust_id`, task ID | List of available namespaces | Used before execution|
+|Sr.| Step / Condition | Shared Service| Input(s)| Output(s)| Notes / GAP |Logical Stage|
+|---|------------------|---------------|---------|----------|-------------|-------------|
+|1. |Extract entity name(s)|❌ GAP – needs service|user_query|[entity_name1, entity_name2...]|Mutiple entities possible|Planning|
+|2. |Match entity name to customer ID/ticker|`(shared service) customer_resolver.resolve()`|[entity_name1, entity_name2..]|[{entity_name1,customer_id, ticker}, {entity_name2...}]| Need complex json for multiple IDs|Planning|
+|3.| Extract intent from user query|❌ GAP – needs service|[user query]|{intent_1,confidence, priority},{intent_2,...} | Extract intent(s)| Planning|
+|4. | Match user intent to existing framework| ❌ GAP – needs service| [intent_1, intent_2,...]|[{framework_id, matched_intent, confidence}, ...]| Output known framework (and taskIDs are then implied). Not mutually exclusive with Step 5 |Planning|
+|5. | Develop framework 'on the fly' | ❌ GAP – needs service| [intent_1, intent_2,...]| [{Task_#, Task_name, Task_description}, {Task_#,...}] | Not mutually exclusive with Step 4. Use reasoning model|Planning|
+|6. | Match 'on the fly' tasks to existing tasklist|❌ GAP – needs service| [{Task_#, Task_name, Task_description}, {Task_#,...}] | [{input_task_name, matched_task_id, confidence}, ... ] | Ask for user validation esp. when confidence is low|Planning| 
+|7.| Consolidate Final Task List|❌ GAP – needs service | [matched_tasks] from Step 4–6|[{input_task_name, matched_task_id, task_name, source, confidence, needs_user_confirm}, {..}]|Match tasks from step 4,6 and conslidate into 1. May contain novel tasks with no task_ID|Planning|
+|8.| Get relevant namespaces for matched tasks |  ❌ GAP – needs service| [{Task_#, Task_name, matched_task_ID}, {Task_#,...}] | [{namespace_1, namespace_2, ...}]|Use `task_registry[task_id].required_namespaces`|Planning|
+|9. | Determine relevant namespaces for un-matched tasks |  ❌ GAP – needs service| [{Task_#, Task_name, matching_task_ID=NULL}, {Task_#,...}] | [{namespace_1, namespace_2, ...}]|May require LLM: e.g. "peer revenue" → AR + C360|Planning|
+|10.| Consolidate final namespace list|❌ GAP – needs service|[namespaces] from Step 4–6|[unique clean namespace list]|De-duplicated cleaned out|Planning|
+|11.| List available data in all namespaces| `list_available_data`|["namespace_1", "namespace_2"....]|[{namespace_1, type_1, entity_ref_1, metadata_1, available_fields_1, confidence_1}, {namespace_2,,,}]|Example:external/ar/company/AVGO, annual_report, AVGO, {year: 2024}, [MD&A, Financials], 0.92|Readiness_Check|
+|12.| Evaluate the access policy | `evaluate_policy` | (namespace, user_id, action) | (access_allowed (Y/N), quote_allowed (y/n), summary_allowed (y/n), share_outside_allowed (y/n), display_redact_required (y/n), show_mode(full, summary only, redacted))|Needs expansion to support teams, geographies, custom rules|Readiness_check|
 
-|6. | Get customer metadata | `customer_resolver.get_customer_metadata()` | `[cust_id1,cust_id2...]`| `[{Industry:XXX}, {Peers:YY, ZZ}, {RM: ccc}`| Get the customer metadata |
-|7.| Validate peer group  | `validate_peer_set` | [{Peers:YY, ZZ}, static: min_peer_count] | True / False | Required before peer-based task proceeds|
+|13.| Get all active blueprints for all (consolidated = ) tasks| ❌ GAP – needs service| [{task_id, task_name}, {..}]| [ {task_id, blueprint_id, industry, input_schema, version}, ... ]|Output example: revenue_comparison, rev_compare_semis_v1, Semiconductors, [ar_documents, c360_data, peer_metadata], v1.2|Readiness_Check|
 
+|14.|
 
 | Validate data availability             | `namespace_manager`      | Required namespaces                          | Pass / Fail                                 |                                               |
 | Evaluate policy                        | `policy_engine`          | Namespace, user_id                           | Allow / Deny                                | Includes licensing, visibility checks     |
