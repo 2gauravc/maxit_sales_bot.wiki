@@ -252,13 +252,23 @@ Multi_step Workflow for Analytical Queries:
 |10.| Consolidate final namespace list|[namespaces] from Step 4–6|[unique clean namespace list]|De-duplicated cleaned out|Planning|
 |10a.| Confirm final consolidated task list |[unique clean namespace list]| 'i need to confirm' ||Reasoning Checkpoint|
 |11.| List available data in all namespaces| ["namespace_1", "namespace_2"....]|[{namespace_1, type_1, entity_ref_1, metadata_1, available_fields_1, confidence_1}, {namespace_2,,,}]|Example:external/ar/company/AVGO, annual_report, AVGO, {year: 2024}, [MD&A, Financials], 0.92|Readiness_Check|
-|12.| Evaluate the access policy | (namespace, user_id, action) | (access_allowed (Y/N), quote_allowed (y/n), summary_allowed (y/n), share_outside_allowed (y/n), display_redact_required (y/n), show_mode(full, summary only, redacted))|Needs expansion to support teams, geographies, custom rules|Readiness_Check|
+|12.| Evaluate the access policy (high level) | (namespace, user_id, action) | (access_allowed (Y/N), quote_allowed (y/n), summary_allowed (y/n), share_outside_allowed (y/n), display_redact_required (y/n), show_mode(full, summary only, redacted))|This is a high level eval. Needs expansion to support teams, geographies, custom rules|Readiness_Check|
 |12a.|  Sufficient data may not be available to execute query|[access policy from previous step]| If required input data is either missing OR not usable due to policy|This is high level warning for now|Reasoning Checkpoint|
 |13.| Get active blueprints for canonical tasks|[task_id_1, task_id_2, ...]|[ {task_id, blueprint_id, input_schema, ...} ]|Simple lookup based on task registry| Readiness_Check|
 |14.| 	Propose blueprint for novel tasks | [ {task_name, available_data} ] | [ {blueprint_id, task_name, input_schema, processing_pipeline, output_schema, confidence } ] |Data is not evaluated yet — this is declarative| Readiness_Check|
 |15.|Generate consolidated blueprint plan|Blueprints from Step 13 (canonical) + Step 14 (novel)|[ {task_name, task_id?, blueprint_id, input_schema, pipeline, is_canonical, confidence? }, ... ]|Merges all candidate blueprints for execution|Readiness_Check|
-|16.| Blueprint Router | Consolidated blueprint plan (Step 15), available data (Step 11), access policy (Step 12)|[ {task_name, blueprint_id, selected: true/false, reason_if_skipped, inputs_used, confidence, suggestion }, ... ] |Core routing logic to match blueprints to readiness. 1) Do I have enough data from input_schema? (Step 11) 2) Is that data accessible and compliant? (Step 12) 3)If multiple blueprints exist → Which one is best?| Execution_Preparation|Execution_Preparation|
+|16| List available data for blueprint inputs | [blueprint(s).input_schema namespaces] | [ {namespace, available_fields, confidence, source_id} ] | Blueprint-specific version of Step 11 | Readiness_Check |
+|17| Evaluate access policy per blueprint input | (namespace, user_id, action_type) | {access_allowed, quote_allowed, summary_allowed, display_mode} | More granular version of Step 12 | Readiness_Check |
+|18.| Blueprint Router & Circuit Breaker | Consolidated blueprint plan (Step 15), available data (Step 11), access policy (Step 12)|[ {task_name, blueprint_id, selected: true/false, reason_if_skipped, inputs_used, confidence, suggestion }, ... ] |Core routing logic to match blueprints. If not blueprint is runnable, triggers circuit breaker| Execution_Preparation|Execution_Preparation|
 
+For each task:
+Check all associated blueprints
+Evaluate:
+Are required inputs available?
+Are inputs allowed under policy?
+Does the blueprint allow fallback?
+If any blueprint passes → selected = true
+If no blueprint passes → circuit_breaker: true, task marked skipped
 
 | Run blueprint                          | `blueprint_runner`       | Blueprint ID, input data                     | Insight output, confidence score            | Includes fallback logic                   |
 | Fill LLM prompt                        | `prompt_filler`          | Template ID, variables                       | Prompt string                               | Used inside blueprint                     |
