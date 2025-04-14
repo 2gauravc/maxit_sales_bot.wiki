@@ -220,6 +220,7 @@ Reasoning framework gets triggers when the user asks a question.
 1. Caters to single shot answers "Who is the CFO of Micron" as well as multi step framework (like debt profile analysis) 
 2. Has "reasoning checkpoints" - A planned pause in the logic flow to evaluate a critical decision — often involving multiple factors or validators. May involve a human or may be automated (e.g Framework Selection)
 3. Has "Circuit Breakers" - A reactive interruption that kicks in when something goes wrong or confidence is too low — to prevent automated action. Has to invovle human (e.g. "No data to evaluate framework) 
+4. Based on confidence level reasoning checkpoints are just 'letting you know' (“Looking at your query, I matched ‘Broadcom’ to the customer profile CUST_123 with ticker AVGO.”) Or 'i need to confirm' (Just to confirm — you’re referring to Broadcom Inc (Ticker: AVGO), correct?” [Yes ✅] [No ❌ — Change Entity]) 
 
 **Steps in the reasoning framework**
 
@@ -237,17 +238,22 @@ Multi_step Workflow for Analytical Queries:
 |Sr.| Step / Condition | Input(s)| Output(s)| Notes / GAP |Logical Stage|
 |---|---------------|---------|----------|-------------|-------------|
 |1. |Extract entity name(s)|user_query|[entity_name1, entity_name2...]|Mutiple entities possible|Planning|
-|2. |Match entity name to customer ID/ticker|[entity_name1, entity_name2..]|[{entity_name1,customer_id, ticker}, {entity_name2...}]| Need complex json for multiple IDs|Planning|
-|3.| Extract intent from user query|{intent_1,confidence, priority},{intent_2,...} | Extract intent(s)| Planning|
-|4. | Match user intent to existing framework| [{framework_id, matched_intent, confidence}, ...]| Output known framework (and taskIDs for 'canonical' tasks). Not mutually exclusive with Step 5 |Planning|
+|2. |Match entity name to customer ID/ticker|[entity_name1, entity_name2..]|[{entity_name1,customer_id, ticker, confidence}, {entity_name2...}]| Need complex json for multiple IDs|Planning|
+|2a.| Confirm entity names with user |[{entity_name1,customer_id, ticker, confidence}, {entity_name2...}]|(if conf High) 'letting you know'; (If conf low) 'i need to confirm' ||Reasoning Checkpoint|
+|3.| Extract intent from user query|{intent_1,confidence, priority},{intent_2,...} | Extract intent(s)| |Planning|
+|4. | Match user intent to existing framework| [{framework_id, matched_intent, confidence}, ...]| Output known framework (and taskIDs for 'canonical' tasks) |Not mutually exclusive with Step 5 |Planning|
+|4a.| Confirm framework and task match |Known framework (and taskIDs for 'canonical' tasks)|(if conf High) 'letting you know'; (If conf low) 'i need to confirm' ||Reasoning Checkpoint|
 |5. | Develop framework 'on the fly' | [intent_1, intent_2,...]| [{Task_#, Task_name, Task_description}, {Task_#,...}] | Not mutually exclusive with Step 4. Use reasoning model|Planning|
 |6. | Match 'on the fly' OR 'novel' tasks to existing tasklist|[{Task_#, Task_name, Task_description}, {Task_#,...}] | [{input_task_name, matched_task_id, confidence}, ... ] | Ask for user validation esp. when confidence is low|Planning| 
 |7.| Consolidate Final Task List (canonical + novel tasks)|[matched_tasks] from Step 4–6|[{input_task_name, matched_task_id, task_name, source, confidence, needs_user_confirm}, {..}]|Match tasks from step 4,6 and conslidate into 1. May contain novel tasks with no task_ID|Planning|
+|7a.| Confirm final consolidated task list |[{input_task_name, matched_task_id, task_name, source, confidence, needs_user_confirm}, {..}]|(if conf High) 'letting you know'; (If conf low) 'i need to confirm' ||Reasoning Checkpoint|
 |8.| Get relevant namespaces for matched tasks | [{Task_#, Task_name, matched_task_ID}, {Task_#,...}] | [{namespace_1, namespace_2, ...}]|Use `task_registry[task_id].required_namespaces`|Planning|
 |9. | Determine relevant namespaces for un-matched tasks | [{Task_#, Task_name, matching_task_ID=NULL}, {Task_#,...}] | [{namespace_1, namespace_2, ...}]|May require LLM: e.g. "peer revenue" → AR + C360|Planning|
 |10.| Consolidate final namespace list|[namespaces] from Step 4–6|[unique clean namespace list]|De-duplicated cleaned out|Planning|
+|10a.| Confirm final consolidated task list |[unique clean namespace list]| 'i need to confirm' ||Reasoning Checkpoint|
 |11.| List available data in all namespaces| ["namespace_1", "namespace_2"....]|[{namespace_1, type_1, entity_ref_1, metadata_1, available_fields_1, confidence_1}, {namespace_2,,,}]|Example:external/ar/company/AVGO, annual_report, AVGO, {year: 2024}, [MD&A, Financials], 0.92|Readiness_Check|
 |12.| Evaluate the access policy | (namespace, user_id, action) | (access_allowed (Y/N), quote_allowed (y/n), summary_allowed (y/n), share_outside_allowed (y/n), display_redact_required (y/n), show_mode(full, summary only, redacted))|Needs expansion to support teams, geographies, custom rules|Readiness_Check|
+|12a.|  Sufficient data may not be available to execute query|[access policy from previous step]| If required input data is either missing OR not usable due to policy|This is high level warning for now|Reasoning Checkpoint|
 |13.| Get active blueprints for canonical tasks|[task_id_1, task_id_2, ...]|[ {task_id, blueprint_id, input_schema, ...} ]|Simple lookup based on task registry| Readiness_Check|
 |14.| 	Propose blueprint for novel tasks | [ {task_name, available_data} ] | [ {blueprint_id, task_name, input_schema, processing_pipeline, output_schema, confidence } ] |Data is not evaluated yet — this is declarative| Readiness_Check|
 |15.|Generate consolidated blueprint plan|Blueprints from Step 13 (canonical) + Step 14 (novel)|[ {task_name, task_id?, blueprint_id, input_schema, pipeline, is_canonical, confidence? }, ... ]|Merges all candidate blueprints for execution|Readiness_Check|
