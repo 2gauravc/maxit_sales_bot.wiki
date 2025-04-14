@@ -213,6 +213,27 @@ Examples:
 
 ## 🧠 Maxit Reasoning Framework – Execution Mapping
 
+Reasoning framework gets triggers when the user asks a question. 
+
+**Reasoning framework features**
+
+1. Caters to single shot answers "Who is the CFO of Micron" as well as multi step framework (like debt profile analysis) 
+2. Has "reasoning checkpoints" - A planned pause in the logic flow to evaluate a critical decision — often involving multiple factors or validators. May involve a human or may be automated (e.g Framework Selection)
+3. Has "Circuit Breakers" - A reactive interruption that kicks in when something goes wrong or confidence is too low — to prevent automated action. Has to invovle human (e.g. "No data to evaluate framework) 
+
+**Steps in the reasoning framework**
+
+1. It starts with a user query. 
+2. First it triggers a 'Query Type Classifier' 
+3. This determines if the query is 'factual' meaning single shot lookup and answer or 'analytical' which needs a multi step workflow 
+
+|Input(s)| Output(s)| Action Taken|
+|--------|---------|--------------|
+|`user_query`|{query_type: ["factual", "analytical"], confidence_score}| If 'factual RAG lookup or web search, if analytical then trigger the multi-step workflow|
+
+
+Multi_step Workflow for Analytical Queries:
+
 |Sr.| Step / Condition | Input(s)| Output(s)| Notes / GAP |Logical Stage|
 |---|---------------|---------|----------|-------------|-------------|
 |1. |Extract entity name(s)|user_query|[entity_name1, entity_name2...]|Mutiple entities possible|Planning|
