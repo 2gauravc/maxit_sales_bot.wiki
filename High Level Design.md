@@ -274,8 +274,48 @@ If no blueprint passes → circuit_breaker: true, task marked skipped
 
 **Long Term Memory**
 
-
-
 **Short Term Memory**
 
+## 12. Security: Authentication, Authorization, Policy Enforcement, and Auditing
 
+- Authentication: Who is the user?
+  - Uses enterprise identity provider (e.g., Azure AD, Okta)
+  - Maps user to RM/Manager/Advisor roles
+- Authorization: What can the user access or do?
+  - Data-level access control (internal vs. external, document-level)
+  - Task/blueprint-level restrictions (e.g., some users can’t run peer comparison)
+  - Enforced through namespace tagging and policy engine
+  - Audit Logging: Every data access and action is logged for traceability
+  - Circuit Breakers: Triggered when security or licensing violations are detected
+
+**How It Connects with Other Constructs**
+|Maxit Construct | Security Touchpoint |
+|----------------|---------------------|
+|Namespaces | Carry access metadata (internal, licensed, redacted)|
+|Router | Uses authorization rules to route/skip tasks|
+|Blueprints | Must conform to access restrictions (e.g., quote_allowed)|
+|Actions | Limited by role (e.g., only RM can "Save as Opportunity")|
+|Memory | Stores only what’s permitted, by user/data policy|
+
+## 13. Outcome Validation, User Feedback and Continuous Improvement
+Ensure that AI-generated outputs are verifiable, auditable, and continually improved.
+
+Includes:
+- Evidence Links: Show source documents / fields for every insight (e.g., “Revenue growth from AR 2023, pg 9”)
+- Traceable Reasoning: Display blueprint, task, and data used to generate an output
+- Confidence Scores: Indicate how sure the system is (with user-friendly language, e.g., “Likely”, “Suggests”, “Strong Signal”)
+- Feedback Loop:
+  - User thumbs-up/down or comments on outputs
+  - Stored for model tuning or manual review
+  - Comparative Options (future): “Would you like to see this analyzed another way?”
+- Audit Trail: Who saw what, when, and acted on what
+
+Ties to other constructs: 
+
+|Construct | Validation Link|
+|----------|----------------|
+|Blueprints | Include confidence thresholds, input lineage|
+|Router | Logs skipped or uncertain outputs|
+|Memory | Stores user feedback for long-term learning|
+|Actions | Tag insights before saving as opportunity|
+|Security | Ensures validation doesn’t expose restricted sources|
