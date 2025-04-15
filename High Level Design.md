@@ -176,11 +176,11 @@ Designed to support resolution, retrieval, policy evaluation, and orchestration
 2. get_peers 
 3. get_namespace 
 4. evaluate_policy 
-5. Save / load blueprints 
-6.Store user feedback 
-7.Maintain chat sessions 
-8.Search for text in previous chat sessions
-9.Find all blueprints for a given intent (available to user) 
+5. Save / load blueprints    
+6. Store user feedback   
+7. Maintain chat sessions    
+8. Search for text in previous chat sessions   
+9. Find all blueprints for a given intent (available to user)    
 
 **To do. This needs to be structured as classes/methods or modules/functions, or microservce/action.** 
 
@@ -205,7 +205,7 @@ Action examples
 
 **Illustration**: _What are the key risks facing Broadcom?_
 
-Reasoning framework gets triggers when the user asks a question. 
+Reasoning framework triggers when the user asks a question. 
 
 **Reasoning framework features**
 
@@ -272,7 +272,7 @@ If no blueprint passes → circuit_breaker: true, task marked skipped
 
 ## 11. Memory 
 
-*** Long Term Memory***
+**Long Term Memory**
 
 
 
