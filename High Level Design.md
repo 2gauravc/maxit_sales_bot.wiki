@@ -170,12 +170,17 @@ Responsibility of the Task Router
 ### 8. Shared Services Layer 
 
 Logic that is stateless, reusable, and agent-agnostic
-Designed to support resolution, retrieval, policy evaluation, and orchestration
 
+Designed to support resolution, retrieval, policy evaluation, and orchestration
 1. customer_resolver.resolve
 2. get_peers 
 3. get_namespace 
 4. evaluate_policy 
+5. Save / load blueprints 
+6.Store user feedback 
+7.Maintain chat sessions 
+8.Search for text in previous chat sessions
+9.Find all blueprints for a given intent (available to user) 
 
 **To do. This needs to be structured as classes/methods or modules/functions, or microservce/action.** 
 
@@ -195,23 +200,10 @@ Action examples
 5. Schedule a  meeting to talk about this (with..)
 6. Prepare a pitch deck (financing) 
 
-
-### 10. Platform Capabilities (generic) 
-
-Examples: 
-
-1.Save / load blueprints 
-2.Store user feedback 
-3.Maintain chat sessions 
-4.Search for text in previous chat sessions
-5.Find all blueprints for a given intent (available to user) 
-
-### Maxit Reasoning Framework (MRF) 
+### 10. Maxit Reasoning Framework (MRF) 
 *Generic flow of the bot's response to a user question*
 
 **Illustration**: _What are the key risks facing Broadcom?_
-
-## 🧠 Maxit Reasoning Framework – Execution Mapping
 
 Reasoning framework gets triggers when the user asks a question. 
 
@@ -277,3 +269,13 @@ If no blueprint passes → circuit_breaker: true, task marked skipped
 | Log action outcome                     | `action_dispatcher`      | Action ID, result                            | Log entry                                   |                                             |
 | Record user feedback                   | `feedback_logger`        | Task ID, rating                              | Feedback log                                | Optional but useful                       |
 | Summarize feedback                     | `feedback_logger`        | Agent ID                                     | Feedback summary                            |                                             |
+
+## 11. Memory 
+
+*** Long Term Memory***
+
+
+
+**Short Term Memory**
+
+
