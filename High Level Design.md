@@ -167,7 +167,7 @@ Responsibility of the Task Router
 |2.|Task Selection	Based on available data, policy, and Framework definition|
 |3.|Blueprint Selection	Based on task + user profile (e.g. industry, preferred model)|
 
-### 8. Shared Services Layer 
+### 8. Shared Services Layer (Utilities)
 
 Logic that is stateless, reusable, and agent-agnostic
 
@@ -319,3 +319,18 @@ Ties to other constructs:
 |Memory | Stores user feedback for long-term learning|
 |Actions | Tag insights before saving as opportunity|
 |Security | Ensures validation doesn’t expose restricted sources|
+
+## 14. Tools 
+
+Executable functions Maxit can invoke during task execution, reasoning, or interaction.
+
+Tools include: 
+
+- `Data Tools`: `fetch_data()`, `extract_sections()`, `convert_to_schema()`
+- `Execution Tools`: `run_blueprint()`, `fill_prompt()`, `generate_from_model()`
+- `Policy Tools`: `evaluate_policy()`, `check_license_rules()`
+- `Shared Service (or Utility) Tools`: `resolve_customer()`, `get_peers()`
+- `Action Tools`: `trigger_action()`, `log_action_outcome()`
+
+They are modular, stateless, and shared across agents and services.
+
