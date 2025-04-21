@@ -132,6 +132,12 @@ a) Data will live in **Namespaces**
 
 Data namespaces are structured labels that define the logical boundaries, access rules, and retrieval scope for different types of data used by agents, tasks, and blueprints.
 
+Each namespace is:
+-Associated with a domain-specialist agent
+-Agents can have:
+  -Read access to other domains
+  -Write/update authority for their own namespace(s)
+
 - Top-Level Namespace: by Source (external/internal)
 
 Examples of namespaces:
