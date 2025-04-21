@@ -97,19 +97,25 @@ Tasks: Global Task Registry for MVP-1
 
 9 namespaces. 
 
-|Sr.| Namespace | Description                                                  |
-|---| ----------| ------------------------------------------------------------ |
-|1. | external/ar/company/{ticker}    | Annual Reports from EDGAR(public)       |
-|2. | external/news/company/{ticker}  | News headlines or snippets from public sources|
-|3. |external/market/company/{ticker}| Stock price & valuation snapshots (free APIs or static data) |
-|4. |internal/c360/customer/{cust_id}| Structured internal customer profile (C360 data)|
-|5. |internal/txn/customer/{cust_id} | Simulated transaction or usage data|
-|6. |internal/insights/              | Root for all system-generated insights|
-|7. |internal/insights/customer/{cust_id}| Insights generated for a specific customer                   |
-|8. |internal/insights/industry/{industry_id} | Aggregated insights generated for an industry or peer group|
-|9.| internal/users/{rm_id}/ | Personal workspace for RMs — drafts, saved views, scratchpad |
+Each namespace is:
+-Associated with a domain-specialist agent
+-Agents can have:
+  -Read access to other domains
+  -Write/update authority for their own namespace(s)
 
-### 7. Router 
+|Sr.| Namespace | Description                                                  |Agent Mapping|
+|---| ----------| ------------------------------------------------------------ |-------------|
+|1. | external/ar/company/{ticker}    | Annual Reports from EDGAR(public)       |RM Agent (or its sub-agent)|
+|2. | external/news/company/{ticker}  | News headlines or snippets from public sources|RM Agent (or its sub-agent)|
+|3. |external/market/company/{ticker}| Stock price & valuation snapshots (free APIs or static data) |RM Agent (or its sub-agent)|
+|4. |internal/c360/customer/{cust_id}| Structured internal customer profile (C360 data)|RM Agent (or its sub-agent)|
+|5. |internal/txn/customer/{cust_id} | Simulated transaction or usage data|RM Agent (or its sub-agent)|
+|6. |internal/insights/              | Root for all system-generated insights|NA|
+|7. |internal/insights/customer/{cust_id}| Insights generated for a specific customer|RM Agent (or its sub-agent)|
+|8. |internal/insights/industry/{industry_id} | Aggregated insights generated for an industry or peer group|Industry Agent (or its sub-agent)|
+|9.| internal/users/{rm_id}/ | Personal workspace for RMs — drafts, saved views, scratchpad |User Context Agent or its sub-agent|
+
+### 7. Router [NOT NEEDED]
 
 3 core responsibilities of the Task Router.
 
@@ -119,7 +125,7 @@ Tasks: Global Task Registry for MVP-1
 |2.|Task Selection	Based on available data, policy, and Framework definition|
 |3.|Blueprint Selection	Based on task + user profile (e.g. industry, preferred model)|
 
-### 8. Shared Services Layer 
+### 8. Shared Services Layer (Utilities)
 
 31 unique capabilities. 
 
@@ -163,3 +169,13 @@ Tasks: Global Task Registry for MVP-1
 2. Save to Client Intelligence - As Opportunity 
 3. Send email with this analysis (using [Composio](https://composio.dev/tools?category=Collaboration+%26+Communication))
 
+### 10. Maxit Reasoning Framework (MRF) 
+
+### 11. Memory 
+
+**Long Term Memory**
+1. Client 
+2. Relationship 
+    - Opportunities (pursuing) 
+
+**Short Term Memory**

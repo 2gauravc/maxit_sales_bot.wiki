@@ -9,16 +9,18 @@ Maxit will be exposed to the user in the form of **Agents**. An Agent will repre
 
 In the future Maxit can have a Multi Agent System (MAS) with an agent hierarchy. The Sub agents can be: 
 
-a) Domain Based - Client, Industry, Relationship OR 
+a) Domain Based - Client, Industry, Relationship, Macroeconomy OR 
 b) Function based - e.g Annual Report Processing Agent. 
 
 For the near future the sub-agents (domain or functional) will just be internal execution helpers — no need to elevate them as "core concepts".
 
 
 ### 2. Frameworks
-Agents will own and execute **Frameworks**. A framework is a high-level intent-driven workflow or analysis strategy
-- User-facing, intent-mapped
-- E.g. Peer Comparison, Debt Analysis, Financing Opportunity
+Agents will own and execute **Frameworks**. A framework is a high-level intent-driven workflow or analysis strategy. 
+
+For example: 
+- Peer Comparison
+- Debt Analysis, Financing Opportunity
 - Composed of multiple Tasks (see below)
 - Owned by a top-level Agent (like RM Agent)
 
@@ -148,7 +150,7 @@ Notes:
 - internal/ and external/ namespaces are kept separate due to separate authorization rules 
 - If internal/ and external/ data is combined to generate insights, the combined results will be stored in the internal/ namespace
 
-### 7. Router 
+### 7. Router [NOT NEEDED]
 
 Maxit will have a **Task Router** that will translate a user question on a sequence of Tasks to be executed 
 
@@ -273,6 +275,22 @@ If no blueprint passes → circuit_breaker: true, task marked skipped
 ## 11. Memory 
 
 **Long Term Memory**
+1. Client (RM Agent or its sub-Agent)
+2. Relationship (RM Agent) 
+    - Opportunities (pursuing) 
+    - Deals
+    - Call Reports (past interactions) 
+3. Product (Product Agent or its sub-Agent)
+    - Differentiators (bank) 
+    - Opportunities (product level)
+4. Strategy (Strategy Agent or its sub-Agent) 
+    - Proposition 
+    - Differentiators (Bank) 
+    - Opportunities (Product, Strategic) 
+5. Case Studies (Team Lead Agent or its sub-Agent)
+6. User Preferences (User Context Agent or its sub-agent)
+7. Industry (Industry Agent or its sub-agent)
+8. Macroeconomic (Macroeconomic Agent or its sub-Agent)
 
 **Short Term Memory**
 
