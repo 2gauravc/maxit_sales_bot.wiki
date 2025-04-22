@@ -1,14 +1,23 @@
-## Design of Maxit 
+## Business Scope 
+
+This will vary per MVP. 
+
+For MVP-1 -> Refer [['MVP-1 Surface Area.md')]]
+
+## Capability Scope - Design of Maxit 
 
 Maxit design has the following high level concepts. 
 
 ### 1. Agents 
 
-Maxit will be exposed to the user in the form of **Agents**. An Agent will represent a role - e.g. RM. 
-  a) Maxit will have 3 Agents to begin with - RM Agent, Team Lead Agent, and Product Advisor Agent
+Maxit will be exposed to the user in the form of **Agents**.  Refer image below: 
 
-In the future Maxit can have a Multi Agent System (MAS) with an agent hierarchy. The Sub agents can be: 
+<img src="images/agentic_layers.jpeg" alt="Image Description" width="400" height="200">
 
+- If you think about it in this frame, a role based agent (e.g. RM agent) will be at the 'Planner' layer
+- In the future Maxit can have a Multi Agent System (MAS) with more 'Agent' layer agents
+
+The 'Agent' layer agents can be: 
 a) Domain Based - Client, Industry, Relationship, Macroeconomy OR 
 b) Function based - e.g Annual Report Processing Agent. 
 

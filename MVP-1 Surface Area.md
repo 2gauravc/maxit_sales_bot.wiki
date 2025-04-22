@@ -1,16 +1,78 @@
 ## MVP-1 Surface Area:
 The initial capability layer Maxit exposes to RMs. 
 
+## Business Scope
+
+**Industries**
+
+| Industry                       | Why It’s Included                                                   |
+|-------------------------------|----------------------------------------------------------------------|
+| Semiconductors|Rich financial disclosures, strong margin and capex patterns, active peer landscape |
+| Telecom Infrastructure / Services|High leverage, opex/capex intensity, refinancing risk, stable peer comps|
+| Shipping |Asset-heavy, cyclical earnings, useful for stress testing and debt analysis |
+| Aviation| High fixed costs, seasonal cash flows, strong signals for financing needs |
+
+**Companies** 
+
+🔹 Semiconductors
+
+| Company  | Ticker |
+| -------- | ------ |
+| Broadcom | AVGO   |
+| Micron   | MU     |
+| Nvidia   | NVDA   |
+| AMD      | AMD    |
+| Intel    | INTC   |
+
+🔹 Telecom Infrastructure / Services
+
+| Company            | Ticker   |
+| -------------------| ------------- |
+| Bharti Airtel     | BHARTIARTL.NS |
+| Reliance Jio (via RIL) | RELIANCE.NS   |
+| Verizon                | VZ            |
+| AT&T                   | T             |
+| Vodafone Group         | VOD           |
+
+🔹 Shipping
+
+| Company          | Ticker      |
+| ---------------- | ----------- |
+| Maersk           | MAERSK-B.CO |
+| Hapag-Lloyd      | HLAG.DE     |
+| NYK Line         | 9101.T      |
+| Mitsui OSK Lines | 9104.T      |
+| ZIM Integrated   | ZIM         |
+
+🔹 Aviation
+| Company            | Ticker |
+| ------------------ | ------ |
+| Delta Airlines     | DAL    |
+| United Airlines    | UAL    |
+| Lufthansa          | LHA.DE |
+| Air France–KLM     | AF.PA  |
+| Emirates (private) | N/A    |
+
+🔹 RM and Team Structure
+
+|Team Lead | TL User ID | TL Email | TL Base | RM Name | RM User ID | RM Email | RM Base | Assigned Companies|
+|----|----|---|---|---|--|--|--|--|
+|Laura Schneider | tl2001 | laura.schneider@maxit.dev | Berlin | Ankit Mehra | u1001 | ankit.mehra@maxit.dev | Munich | Broadcom (AVGO), AMD (AMD)|
+|  |  |  |  | Wei Ling | u1002 | wei.ling@maxit.dev | Shanghai | Micron (MU), Nvidia (NVDA), Intel (INTC)|
+|Rajeev Nair | tl2002 | rajeev.nair@maxit.dev | Mumbai | Sofia Martinez | u1003 | sofia.martinez@maxit.dev | Madrid | Bharti Airtel (BHARTIARTL.NS), Reliance Jio (RELIANCE.NS)|
+| |  |  |  | Tomoko Saito | u1004 | tomoko.saito@maxit.dev | Tokyo | Verizon (VZ), AT&T (T), Vodafone Group (VOD)|
+|Chen Lei | tl2003 | chen.lei@maxit.dev | Hong Kong | Fatima Al-Farsi | u1005 | fatima.alfarsi@maxit.dev | Dubai | Maersk (MAERSK-B.CO), Hapag-Lloyd (HLAG.DE)|
+| |  |  |  | Lucas Dubois | u1006 | lucas.dubois@maxit.dev | Paris | NYK Line (9101.T), Mitsui OSK Lines (9104.T), ZIM Integrated (ZIM)|
+|Amanda Blake | tl2004 | amanda.blake@maxit.dev | New York | Rakesh Sharma | u1007 | rakesh.sharma@maxit.dev | San Francisco | Delta Airlines (DAL), United Airlines (UAL)|
+ ||  |  |  | Elena Petrova | u1008 | elena.petrova@maxit.dev | Amsterdam | Lufthansa (LHA.DE), Air France–KLM (AF.PA), Emirates (private)|
+
+## Capability Scope
+
 ### 1. Agents 
 
-Maxit will be exposed to the user in the form of **Agents**. An Agent will represent a role - e.g. RM. 
-  a) Maxit will have 1 Agent to begin with - the RM Agent
+a) Maxit will have 1 Agent to begin with - the RM Agent
+b) For the near future the sub-agents (domain or functional) will just be internal execution helpers — no need to elevate them as "core concepts"
 
-<img src="images/agentic_layers.jpeg" alt="Image Description" width="400" height="200">
-
-- If you think about it in this frame, the RM agent is at the 'Planner' layer
-- There will be two more 'Planner' agents for Maxit - Team Lead Agent, and Product Advisor Agent
-- In the future Maxit can have a Multi Agent System (MAS) with more 'agent' layer agents
 
 ### 2. Frameworks
 
@@ -115,7 +177,7 @@ Each namespace is:
 |8. |internal/insights/industry/{industry_id} | Aggregated insights generated for an industry or peer group|Industry Agent (or its sub-agent)|
 |9.| internal/users/{rm_id}/ | Personal workspace for RMs — drafts, saved views, scratchpad |User Context Agent or its sub-agent|
 
-### 7. Router [NOT NEEDED]
+### 7. Router [NOT NEEDED - MRF will do this]
 
 3 core responsibilities of the Task Router.
 
@@ -129,39 +191,39 @@ Each namespace is:
 
 31 unique capabilities. 
 
-| Service| Capability| Description| Example Call |
-|--------|-----------|--------------|------|
-| customer_resolver| resolve| Find customer ID or ticker from name| `resolve("Broadcom") → "cust_123"`|
-|                  | resolve_ticker| Map company name to ticker symbol| `resolve_ticker("Micron") → "MU"`|
-|                  | resolve_from_ticker| Map ticker to customerID | `resolve_from_ticker("AVGO") → "cust_789"`|
-|                  | get_customer_metadata| Fetch industry, geo, etc. for a customer| `get_customer_metadata("cust_123")`|
-| peer_selector    | get_peers| Retrieve peer tickers for customer | `get_peers("cust_123") → ["MU", "TXN", "NVDA"]` |
-|                  | set_peers| Manually define peer group| `set_peers("cust_123", ["INTC", "AMD"])`|
-|                  | get_peer_group| Auto-fetch peers for an industry| `get_peer_group("Semiconductors")`|
-|                  | validate_peer_set| Ensure peer group meets task minimum | `validate_peer_set([...], min=3)`|
-| namespace_manager| get_namespace| Construct namespace from type + entity | `get_namespace("customer", "c360")`|
-|                  | list_available_data| Show what data is present for a task| `list_available_data("cust_123", "revenue_comparison")` |
-|                  | validate_data_availability | Confirm required data exists| `validate_data_availability([...])`             |
-|                  | get_data_summary | Provide metadata for a namespace| `get_data_summary("internal/c360/customer/XYZ")`|
-| policy_engine    | evaluate_policy | Check if user can access/act on data | `evaluate_policy("RM001", "external/ar/...")`   |
-|                  | check_license_restrictions| Inspect quoting and sharing limits | `check_license_restrictions("external/ar/...")` |
-|                  | enforce_display_rules| Enforce "summary only", redaction, etc. | `enforce_display_rules(namespace)`|
-|                  | redact_if_required| Remove sensitive content before display    | `redact_if_required(text, namespace)`|
-| blueprint_runner  | run_blueprint | Execute a blueprint with data | `run_blueprint("rev_compare_saas_v1", data)`|
-|                  | log_run | Log execution and metadata | `log_run({...})`|
-|                  | apply_fallback_logic| Apply rules if data is missing or low confidence| `apply_fallback_logic(0.62, output)`|
-| prompt_filler    | fill_prompt | Fill LLM template with variables | `fill_prompt("peer_prompt_v1", vars)`|
-|                  | generate_from_model | Call the LLM  | `generate_from_model("gpt-4", prompt)`|
-|                  | highlight_variables | Debug a filled prompt| `highlight_variables(prompt)`|
-| action_dispatcher| trigger_action  | Run post-task action | `trigger_action("save_as_analysis", payload)`|
-|                  | log_action_outcome| Log user interaction| `log_action_outcome("action_123")`|
-|                  | resolve_recipients | Map roles to users (e.g. RM, Product Advisor)| `resolve_recipients("RM", "cust_123")`|
-| data_fetcher     | fetch | Retrieve raw data from namespace| `fetch("external/ar/company/AVGO")`|
-|                  | extract_sections| Extract specific sections (e.g. MD&A)| `extract_sections(doc, ["MD&A", "Financials"])`|
-|                  | convert_to_schema| Normalize data to expected structure | `convert_to_schema(raw_data, "AR_TABLE")`|
-| feedback_logger  | log_feedback | Capture user rating or feedback on output| `log_feedback("peer_comparison", result, 4)`|
-|                  | record_user_action| Log events like "saved insight", "dismissed" | `record_user_action("save_as_opportunity")`     |
-|                  | summarize_feedback_loop| Aggregate feedback across users or tasks| `summarize_feedback_loop("RM Agent")`|
+|Sr.| Service| Capability| Description| Example Call |
+|--|--------|-----------|--------------|------|
+|1.| customer_resolver| resolve| Find customer ID or ticker from name| `resolve("Broadcom") → "cust_123"`|
+|2.|customer_resolver| resolve_ticker| Map company name to ticker symbol| `resolve_ticker("Micron") → "MU"`|
+|3.|customer_resolver| resolve_from_ticker| Map ticker to customerID | `resolve_from_ticker("AVGO") → "cust_789"`|
+|4.|customer_resolver| get_customer_metadata| Fetch industry, geo, etc. for a customer| `get_customer_metadata("cust_123")`|
+|5.|peer_selector| get_peers| Retrieve peer tickers for customer | `get_peers("cust_123") → ["MU", "TXN", "NVDA"]` |
+|6.|peer_selector| set_peers| Manually define peer group| `set_peers("cust_123", ["INTC", "AMD"])`|
+|7.|peer_selector| get_peer_group| Auto-fetch peers for an industry| `get_peer_group("Semiconductors")`|
+|8.|peer_selector| validate_peer_set| Ensure peer group meets task minimum | `validate_peer_set([...], min=3)`|
+|9.|namespace_manager| get_namespace| Construct namespace from type + entity | `get_namespace("customer", "c360")`|
+|10.|namespace_manager| list_available_data| Show what data is present for a task| `list_available_data("cust_123", "revenue_comparison")` |
+|11.|namespace_manager| validate_data_availability | Confirm required data exists| `validate_data_availability([...])`             |
+|12.|namespace_manager| get_data_summary | Provide metadata for a namespace| `get_data_summary("internal/c360/customer/XYZ")`|
+|13.|policy_engine | evaluate_policy | Check if user can access/act on data | `evaluate_policy("RM001", "external/ar/...")`   |
+|14.|policy_engine | check_license_restrictions| Inspect quoting and sharing limits | `check_license_restrictions("external/ar/...")` |
+|15.|policy_engine | enforce_display_rules| Enforce "summary only", redaction, etc. | `enforce_display_rules(namespace)`|
+|16.| redact_if_required| Remove sensitive content before display    | `redact_if_required(text, namespace)`|
+|17.|blueprint_runner | run_blueprint | Execute a blueprint with data | `run_blueprint("rev_compare_saas_v1", data)`|
+|18.|blueprint_runner| log_run | Log execution and metadata | `log_run({...})`|
+|19.|blueprint_runner| apply_fallback_logic| Apply rules if data is missing or low confidence| `apply_fallback_logic(0.62, output)`|
+|20.|prompt_filler | fill_prompt | Fill LLM template with variables | `fill_prompt("peer_prompt_v1", vars)`|
+|21.|prompt_filler| generate_from_model | Call the LLM  | `generate_from_model("gpt-4", prompt)`|
+|22.|prompt_filler| highlight_variables | Debug a filled prompt| `highlight_variables(prompt)`|
+|23.|action_dispatcher| trigger_action  | Run post-task action | `trigger_action("save_as_analysis", payload)`|
+|24.|action_dispatcher| log_action_outcome| Log user interaction| `log_action_outcome("action_123")`|
+|25.|action_dispatcher| resolve_recipients | Map roles to users (e.g. RM, Product Advisor)| `resolve_recipients("RM", "cust_123")`|
+|26.|data_fetcher| fetch | Retrieve raw data from namespace| `fetch("external/ar/company/AVGO")`|
+|27.|data_fetcher| extract_sections| Extract specific sections (e.g. MD&A)| `extract_sections(doc, ["MD&A", "Financials"])`|
+|28.|data_fetcher| convert_to_schema| Normalize data to expected structure | `convert_to_schema(raw_data, "AR_TABLE")`|
+|29.|feedback_logger| log_feedback | Capture user rating or feedback on output| `log_feedback("peer_comparison", result, 4)`|
+|30.|feedback_logger| record_user_action| Log events like "saved insight", "dismissed" | `record_user_action("save_as_opportunity")`     |
+|31.|feedback_logger| summarize_feedback_loop| Aggregate feedback across users or tasks| `summarize_feedback_loop("RM Agent")`|
 
 ### 9. Actions 
 
@@ -179,3 +241,10 @@ Each namespace is:
     - Opportunities (pursuing) 
 
 **Short Term Memory**
+
+
+## 12. Security: Authentication, Authorization, Policy Enforcement, and Auditing
+
+
+## 13. Outcome Validation, User Feedback and Continuous Improvement
+

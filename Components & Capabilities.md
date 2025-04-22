@@ -1,0 +1,538 @@
+
+## Key Components  
+
+### High Level Key Components
+
+|Component| Dev| Prod|Remarks|
+|---------|----|---|---------|
+|ChatUI|OpenwebUI|OpenWebUI|Cognito support (PROD) TBC|
+|Agent|Class definition|Class definition|See definition below|
+|Framework|Class definition|Class definition|See definition below|
+|Task|Class definition|Class definition|See definition below|
+|Blueprint|Class definition|Class definition|See definition below|
+|Data Sourcing|Class definition|Class definition|Defines origin, frequency, format. See definition below|
+|Data Ingestor|Class definition|Class definition|Fetches raw files/data. See definition below|
+|ExtractionTemplate|Class definition|Class definition|Declares what to extract. See definition below|
+|TemplateRunner|Class definition|Class definition|Executes template using tools. See definition below|
+|StructuredDocument|Class definition|Class definition|Stores clean, enriched fields. See definition below|
+
+|Agent - Reasoning Framework|LangGraph|Langgraph||
+|Agent- Action| APIs and Composio | APIs and Composio | |
+|Agent- Long Term Memory|Mongo Local|AWS DocumentDB||
+|Agent - Short Term Memory| ||
+|Knowledge Base| | | | 
+|Authentication|Local JWT + Postgres (or SQLite)|AWS Cognito |Integration with OpenWebUI TBC |
+|Authorization| JWT + local RBAC |Cognito + groups/claims (API Gateway → Cognito Authorizer → Custom Lambda middleware) | | 
+|C360 |Postgres|Postgres |Fields - Name, Industry, Ticker, Cust_ID, Cash, Loan, Loan Utilization, RM ID  .. |
+|People Master| Postgres | Postgres|Fields - RMID, RM Name, RM Lcoation, RM Email, TLID, TLName, TlEmail, TL Location|
+
+
+**Agent Class Definition**
+```json
+class RMAgent:
+    def __init__(self, user_id, user_role):
+        self.user_id = user_id
+        self.role = "Relationship Manager"
+        self.framework_registry = load_frameworks()
+        self.task_router = TaskRouter()
+        self.context = ConversationContext(user_id)
+        self.action_dispatcher = ActionDispatcher()
+    
+    def handle_query(self, user_query):
+        intent = self.detect_intent(user_query)
+        framework = self.select_framework(intent)
+        task_plan = self.task_router.route(framework, user_query)
+        result = self.execute(task_plan)
+        return result
+```
+
+**Framework Class Definition**
+```peer_comparison```
+
+```json
+{
+  "framework_id": "peer_comparison",
+  "name": "Peer Comparison",
+  "owned_by": "RM Agent",
+  "intent_triggers": ["compare with peers", "how are we doing vs competitors"],
+  "tasks": [
+    "revenue_comparison",
+    "cost_structure_comparison",
+    "profitability_comparison",
+    "leverage_comparison",
+    "peer_scoring_summary"
+  ],
+  "data_required": ["external/ar", "internal/c360"],
+  "fallback_policy": {
+    "min_peer_count": 3,
+    "on_missing_data": "skip_task"
+  }
+}
+```
+
+**Task Class Definition**
+```revenue_comparison```
+
+```json
+{
+  from typing import List, Optional, Dict
+  class Task:
+    def __init__(
+        self,
+        task_id: str,
+        name: str,
+        description: str,
+        input_types: List[str],
+        entity_scope: List[str],
+        preferred_outputs: List[str],
+        scoring_threshold: Optional[float] = None,
+        blueprint_candidates: Optional[List[str]] = None,
+        fallback_guidance: Optional[str] = None
+    ):
+        self.task_id = task_id
+        self.name = name
+        self.description = description
+        self.input_types = input_types              # e.g. ["internal/c360", "external/ar"]
+        self.entity_scope = entity_scope            # e.g. ["customer", "peers"]
+        self.preferred_outputs = preferred_outputs  # e.g. ["insight", "chart"]
+        self.scoring_threshold = scoring_threshold
+        self.blueprint_candidates = blueprint_candidates or []
+        self.fallback_guidance = fallback_guidance
+}
+```
+
+**Blueprint Class Definition**
+```rev_compare_saas_v1```
+
+```json
+{
+
+  from typing import List, Dict, Union, Optional
+
+class Blueprint:
+    def __init__(
+        self,
+        blueprint_id: str,
+        task_id: str,
+        industry_scope: Optional[List[str]],
+        input_schema: List[str],
+        processing_pipeline: List[Dict[str, Union[str, Dict]]],
+        output_schema: List[str],
+        execution_mode: str,  # e.g. "LLM", "Python", "Hybrid", "Rule"
+        confidence_threshold: Optional[float] = None,
+        fallback_policy: Optional[Dict] = None,
+        audit_tags: Optional[List[str]] = None
+    ):
+        self.blueprint_id = blueprint_id
+        self.task_id = task_id
+        self.industry_scope = industry_scope or []
+        self.input_schema = input_schema
+        self.processing_pipeline = processing_pipeline  # see below for example
+        self.output_schema = output_schema
+        self.execution_mode = execution_mode
+        self.confidence_threshold = confidence_threshold
+        self.fallback_policy = fallback_policy
+        self.audit_tags = audit_tags or []
+
+}
+
+```
+
+**Data Sourcing - Class Definition**
+```python
+class DataSource:
+    def __init__(self, source_id: str, source_type: str, frequency: str, format: str, use_cases: list):
+        self.source_id = source_id  # e.g., "external/ar"
+        self.source_type = source_type  # e.g., "Annual Reports"
+        self.frequency = frequency  # e.g., "Annual"
+        self.format = format  # e.g., "PDF"
+        self.use_cases = use_cases  # e.g., ["peer_benchmarking", "debt_analysis"]
+```
+
+**Data Ingestor - Class Definition**
+```python
+class DataIngestor:
+    def __init__(self, source: DataSource):
+        self.source = source
+
+    def fetch(self, entity_id: str, date_range: str) -> str:
+        # Downloads raw file or pulls API data
+        return "/tmp/ar_AVGO_2024.pdf"
+```
+
+**ExtractionTemplate - Class Definition**
+```python
+class ExtractionTemplate:
+    def __init__(self, template_id: str, name: str, fields_to_extract: list, applicable_source: str, industry_scope: list = None):
+        self.template_id = template_id
+        self.name = name
+        self.fields_to_extract = fields_to_extract  # e.g., ["total_revenue", "debt_to_equity"]
+        self.applicable_source = applicable_source  # e.g., "external/ar"
+        self.industry_scope = industry_scope or []
+```
+
+**TemplateRunner - Class Definition**
+```python
+class TemplateRunner:
+    def __init__(self, template: ExtractionTemplate):
+        self.template = template
+
+    def run(self, file_path: str) -> dict:
+        # Load raw file
+        parsed_doc = extract_sections(file_path, sections=["MD&A", "Financials"])
+        results = {}
+        for field in self.template.fields_to_extract:
+            results[field] = llm_extract_field(parsed_doc, field)
+        return results
+```
+
+**StructuredDocument (LTM Object) - Class Definition**
+```python
+class StructuredDocument:
+    def __init__(
+        self,
+        entity_id: str,
+        source: str,
+        year: int,
+        template_id: str,
+        extracted_fields: dict,
+        namespace: str
+    ):
+        self.entity_id = entity_id
+        self.source = source  # Original file source or reference
+        self.year = year
+        self.template_id = template_id
+        self.extracted_fields = extracted_fields
+        self.namespace = namespace  # NEW: Used for storage, retrieval, access
+```
+
+## Capabilities 
+
+### Authentication and Authorization Considerations  
+
+Conversational interfaces flip traditional access control on its head. 
+
+In legacy systems, access is embedded in UI flows—what you see is what you're allowed to do. But in a conversational world, that logic must be rebuilt: access needs to be dynamic, context-aware, and enforceable via language.
+
+This gets even more complex as conversations blend internal data from multiple systems, external content with nuanced licensing (per user, team, or region), and policies that restrict summarization or quoting. On top of it all, organizations must still maintain strict control, visibility, and a robust audit trail. 
+
+### User Authentication 
+
+Maxit will rely on:
+- Corporate authentication via the organization’s user directory (e.g., SSO/Active Directory integration) 
+    - This ensures alignment with existing identity and access management policies, simplifies onboarding, and provides a familiar security model
+    - It also allows Maxit to inherit group-based permissions and role-based access control as a baseline for conversational interactions
+- Maxit will use AWS Cognito as it can integrate with  a corporate user directory
+
+### User Authorization 
+
+Once Authentication establishes who is the user, authorization has to determine what the user is allowed to access: 
+
+1. External Paid Data - According to content licensing rules. Content licensing in the LLM era is a evolving domain and may cover: 
+  - Restrictions by user, team, geo 
+  - Restrictions on summarizing data via LLM 
+  - Restrictions on directly quoting the data (not allowed or restricted for some # users)
+  - Requirement to always quote the direct source, even if using a summarized / aggregated version 
+2. External Free Data: When taken from free sources, the information is freely accessible to all 
+3. Internal data: Primarily access governed by source system  
+
+**Documents/Chunks in KB**
+*Principle*: Access to documents is governed based on content type. 
+1. External Licensed (paid) Content: By content licensing agreement 
+1a. External Free Content: Available to all 
+2. Internal data from Internal Systems: According to access matrix of internal system 
+2a. Internal data (Others): Available to all  
+
+*How it is to be done* - Documents will be tagged with namespace and metadata. Access to be governed via namespace and metadata
+1. Documents to be tagged into a namespace
+2. Namespace to be designed as a hierarchy:     
+
+
+- Combined insights will store annotations with source metadata 
+{
+  "insight_id": "abc-peer-2025-01",
+  "customer_id": "ABC",
+  "namespace": "internal/insights/customer/ABC",
+  "generated_by": "peer_comparison_v1",
+  "generated_at": "2025-04-01T09:05:00Z",
+
+  "insight_text": "Customer ABC has a Debt/EBITDA ratio of 5.2x vs a peer median of 3.1x, indicating elevated leverage. Consider refinancing prior to 2026 maturity.",
+  "composite_source": true,
+  "confidence_score": 0.88,
+  "tags": ["debt_analysis", "peer_comparison", "financial_risk"],
+
+  "input_sources": [
+    {
+      "uri": "internal/c360/customer/ABC",
+      "type": "structured",
+      "license": "internal",
+      "usage": "direct",
+      "internal_rules": {
+        "classification": "confidential",
+        "visibility": {
+          "roles": ["RM", "RMManager"],
+          "teams": ["TMT"]
+        },
+        "exportable": false
+      }
+    },
+    {
+      "uri": "external/ar/company/ABC",
+      "type": "document",
+      "license": "EDGAR-public",
+      "usage": "summarized",
+      "license_terms": {
+        "quote_allowed": true,
+        "summary_allowed": true,
+        "share_outside": true
+      }
+    },
+    {
+      "uri": "external/ar/company/PEER1",
+      "type": "document",
+      "license": "commercial-license-required",
+      "usage": "aggregated",
+      "license_terms": {
+        "quote_allowed": false,
+        "summary_allowed": true,
+        "share_outside": {
+          "default": false,
+          "allowed_for": {
+            "teams": ["TMTEurope"],
+            "regions": ["UK"]
+          }
+        }
+      }
+    }
+  ],
+
+  "access_policy": {
+    "type": "custom_policy",
+    "policy_id": "policy-geo-team-license-check",
+    "params": {
+      "customer_id": "ABC",
+      "source_uris": [
+        "internal/c360/customer/ABC",
+        "external/ar/company/ABC",
+        "external/ar/company/PEER1"
+      ]
+    }
+  }
+}
+
+The segregation of internal/insights and internal/users/<rm-id> is because: 
+
+| Use Case        | Why It Works                                                                                   |
+|----------------|--------------------------------------------------------------------------------------------------|
+| Collaboration  | Manager can access shared `internal/insights/customer/ABC` without seeing RM's personal notes   |
+| Personalization| RMs can track their own leads, notes, and flags without cluttering the system                   |
+| Auditing       | All system-generated intelligence is traceable in `internal/insights`, independent of who ran it |
+
+🔹 2. Second-Level by Subject or Customer
+Next subject/customer under each source when needed:
+| Namespace                                     | Description                                  |
+|-----------------------------------------------|----------------------------------------------|
+| external/ar/company/XYZ                       | Annual Reports of XYZ Corp                   |
+|
+| internal/c360/customer/ABC                    | C360 data for customer ABC                   |
+
+| internal/txn/customer/ABC                     | Transaction logs for ABC                     |
+| internal/insights/customer/ABC                | Generated debt or peer insights for ABC      |
+| internal/insights/peer_group/semiconductors   | Insights aggregated by peer groups           |
+
+Sure! Here's a short, beginner-friendly document that explains how to manage fine-grained access to AI-generated insights in **Maxit** using **AWS IAM + Custom Policies**.
+
+---
+
+# 🔐 Secure Insight Access in Maxit: IAM + Custom Policy Approach
+
+### 🧭 Goal:
+In Maxit, we generate financial insights using both internal and external data (e.g., C360, annual reports). These insights need **controlled access** based on licensing, roles, geography, teams, and more.
+
+To manage this securely and scalably, we combine:
+- **AWS IAM** – for infrastructure-level security (who can call what)
+- **Custom Policy Engine** – for fine-grained, document-level access control
+
+---
+
+## ✅ What AWS IAM Handles
+
+AWS IAM is ideal for **controlling access to infrastructure**:
+- Protects APIs (via API Gateway + Cognito)
+- Controls access to S3 buckets, DynamoDB tables, Lambda functions
+- Can restrict access based on user roles and resource tags
+
+For example, you can allow a user with the "RM" role to access insights stored in a specific S3 prefix:
+
+```json
+"Resource": "arn:aws:s3:::maxit-insights/internal/customer/ABC/*"
+```
+
+---
+
+## 🚧 What IAM Doesn’t Handle
+
+IAM can’t:
+- Decide if a user can access a specific **document or insight**
+- Enforce content-specific **licensing restrictions**
+- Apply **dynamic rules** like “only show this if the RM has a live deal” or “only after public disclosure”
+
+---
+
+## 🔐 The Custom Policy Engine
+
+To handle these advanced rules, Maxit uses a **custom policy engine** built into the backend.
+
+Each insight includes an `access_policy`:
+
+```json
+"access_policy": {
+  "type": "custom_policy",
+  "policy_id": "policy-geo-team-license-check",
+  "params": {
+    "customer_id": "ABC",
+    "source_uris": [
+      "internal/c360/customer/ABC",
+      "external/ar/company/PEER1"
+    ]
+  }
+}
+```
+
+The engine evaluates this dynamically at request time, checking things like:
+- User role and geography
+- Source licensing restrictions
+- Internal team ownership
+- Active deals, embargo dates, or training completion
+
+---
+
+## 🏗️ Architecture Overview
+
+```plaintext
+User (RM)
+   ↓
+Cognito Auth
+   ↓
+API Gateway + IAM → Lambda (getInsight) → Policy Engine
+                                     ↳ DocumentDB / DynamoDB
+                                     ↳ Licensing + Access Evaluation
+```
+
+---
+
+## 📦 Why This Works Well
+
+| Feature | How it’s Handled |
+|--------|------------------|
+| API Security | IAM + Cognito |
+| Access to Internal/External Data | Namespaces + Policies |
+| Licensing Enforcement | `access_policy` per insight |
+| Redaction or Denial | Enforced dynamically in backend |
+| Auditing & Traceability | Logged at request and evaluation level |
+
+---
+
+## 🚀 Next Steps
+
+- Define a library of policy handlers (`policy-live-deal-only`, `policy-after-disclosure`, etc.)
+- Tag insights and sources with `access_policy`
+- Secure APIs with IAM and delegate business rules to the policy engine
+
+---
+
+Let me know if you want this as a downloadable doc, or extended into a one-pager slide.
+## Components 
+
+## Agents 
+
+1.Top-level agents → By Role
+"Who is the user?"
+
+|Role|	Example Agent|
+|----|---------------|
+|RM (Relationship Manager)|	RM Assistant → helps analyze specific customers|
+|RM Manager|Portfolio Coach → surfaces RM team performance and risks|
+|Product Advisor|Coverage Planner → shows opportunities by sector or region|
+
+📌 These agents shape the conversation, tone, and what tools are exposed.
+
+2.Core functions → By Use Case
+"What is the agent doing?"
+
+These are the reasoning tools or blueprints the top-level agent calls.
+
+|Use Case|Blueprint|
+|--------|---------|
+|Debt evaluation|DebtAnalyzer.run()|
+|Peer benchmarking|PeerComparator.run()|
+|Risk flagging|EarlyWarning.run()|
+|Opportunity spotting|OpportunityIdentifier.run()|
+
+🧩 These are like skills or tools the agent uses behind the scenes.
+
+3. Underlying data → By Entity
+"What is the agent working on?"
+
+Each function pulls from different data types (namespaces):
+
+|Entity|Data Sources|
+|Customer|	C360, Transaction Data|
+|Industry|	Annual Reports, Market Benchmarks|
+|Market/Macro|	|News, economic data|
+|Product| Pricing, limits, utilization|
+
+📊 This drives how agents are scoped and where access policies apply.
+
+4. Execution model → Task Router or Meta-Agent
+"How does the system know what to run?"
+
+🧠 The Meta-Agent (or Task Router) is the logic that says:
+
+“Given the user, question, and access — run these 2 tools over this data.”
+
+Imagine:
+“Show me risks for ABC” → Maxit internally routes to:
+
+- RM Agent
+- Uses DebtAnalyzer + PeerComparator
+Pulls internal/c360/customer/ABC + external/ar/company/ABC
+
+5. Agent metadata → Config for enforcement and UX
+Each agent should declare what it needs to function:
+
+```json
+{
+  "agent_id": "peer_comparator",
+  "intent_type": "benchmarking",
+  "required_data": ["c360", "annual_reports"],
+  "entities": ["customer", "peer_group"],
+  "access_policy": "policy-peer-group-and-geo"
+}
+```
+🎯 This metadata lets Maxit:
+
+- Validate if the agent can run (e.g., do you have access to the data?)
+- Enforce licensing
+- Compose workflows dynamically
+
+✅ So in summary:
+|Layer|	Role|
+|-----|-----|
+|Top-level agent|	Talks to the user (based on role)|
+|Core functions|	Perform the analysis|
+|Underlying data|	Where the insights come from|
+|Execution model|	How the right logic is selected|
+|Metadata|	How you declare what an agent can do and needs|
+
+### Memory (persistence) 
+
+### Tools 
+
+| Tool Name | Input | Processing | Output |
+|----------------------------------------|-------|------------|--------|
+| Create and store new analysis blueprint| BLueprint Name,  | | 
+
+
+
+## How components and capabilities enable the 1) Concept Illustrations and 2) User Journeys
