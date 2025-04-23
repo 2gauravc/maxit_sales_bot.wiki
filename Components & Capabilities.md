@@ -37,7 +37,6 @@
 |People Master| Postgres | Postgres|Fields - RMID, RM Name, RM Lcoation, RM Email, TLID, TLName, TlEmail, TL Location|
 
 <a name="agent_construct">
-[def]: #agent_construct
 
 **Agent Class Definition**
 
