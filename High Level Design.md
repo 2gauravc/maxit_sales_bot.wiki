@@ -321,11 +321,18 @@ flowchart TD
 
 ## 11. Memory 
 
-**Long Term Memory**
+### Long Term Memory
+
+|Use Case| Episodic Memory<br>(events & timelines)| Semantic Memory<br>(facts & structured knowledge)|Procedural Memory<br>(how to perform tasks or workflows)|
+|-----------------------|----------------|-----------------|-----------|
+|Client - About | Past interactions or major events (e.g., onboarding date, risk review meeting), Actions taken| Client profile, sector, financial metrics, hierarchy, location, peers | Reasoning - Frameworks, tasks and blueprints, Action Metadata|
+|Relationship - Opportunities|Opportunity opened on Jan 10, follow-up call on Feb 15, proposal sent|Type of opportunity, product involved, stage in lifecycle|
+
+
 1. Client (RM Agent or its sub-Agent)
 2. Relationship (RM Agent) 
     - Opportunities (pursuing) 
-    - Deals
+    - Deals (ongoing, past)
     - Call Reports (past interactions) 
 3. Product (Product Agent or its sub-Agent)
     - Differentiators (bank) 
@@ -335,11 +342,17 @@ flowchart TD
     - Differentiators (Bank) 
     - Opportunities (Product, Strategic) 
 5. Case Studies (Team Lead Agent or its sub-Agent)
-6. User Preferences (User Context Agent or its sub-agent)
+6. User (User Context Agent or its sub-agent)
 7. Industry (Industry Agent or its sub-agent)
 8. Macroeconomic (Macroeconomic Agent or its sub-Agent)
 
-**Short Term Memory**
+### Short Term Memory
+
+
+
+### Feedback Loop 
+
+
 
 ## 12. Security: Authentication, Authorization, Policy Enforcement, and Auditing
 

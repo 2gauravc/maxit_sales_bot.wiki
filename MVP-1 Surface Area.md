@@ -124,7 +124,7 @@ Tasks: Global Task Registry for MVP-1
 |7.| leverage_analysis         | leverage_analysis_generic_v1         | All                    |
 |8.| leverage_analysis         | leverage_analysis_transport_v1       | Shipping, Aviation     |
 |9.| peer_scoring_summary      | peer_scoring_summary_generic_v1      | All                    |
-|10.| peer_scoring_summary      | peer_score_rule_v1                   | All                    |
+|10.| peer_scoring_summary     | peer_score_rule_v1                   | All                    |
 |11.| maturity_risk             | maturity_risk_generic_v1             | All                    |
 |12.| maturity_risk             | maturity_risk_shipping_v1            | Shipping               |
 |13.| interest_burden           | interest_burden_generic_v1           | All                    |
@@ -208,7 +208,7 @@ Each namespace is:
 |13.|policy_engine | evaluate_policy | Check if user can access/act on data | `evaluate_policy("RM001", "external/ar/...")`   |
 |14.|policy_engine | check_license_restrictions| Inspect quoting and sharing limits | `check_license_restrictions("external/ar/...")` |
 |15.|policy_engine | enforce_display_rules| Enforce "summary only", redaction, etc. | `enforce_display_rules(namespace)`|
-|16.| redact_if_required| Remove sensitive content before display    | `redact_if_required(text, namespace)`|
+|16.| redactor| Remove sensitive content before display    | `redact_if_required(text, namespace)`|
 |17.|blueprint_runner | run_blueprint | Execute a blueprint with data | `run_blueprint("rev_compare_saas_v1", data)`|
 |18.|blueprint_runner| log_run | Log execution and metadata | `log_run({...})`|
 |19.|blueprint_runner| apply_fallback_logic| Apply rules if data is missing or low confidence| `apply_fallback_logic(0.62, output)`|
@@ -236,10 +236,14 @@ Each namespace is:
 ### 11. Memory 
 
 **Long Term Memory**
+
+
 1. Client 
 2. Relationship 
     - Opportunities (pursuing) 
-
+    - Deals (ongoing, past) 
+    - Call reports 
+  
 **Short Term Memory**
 
 

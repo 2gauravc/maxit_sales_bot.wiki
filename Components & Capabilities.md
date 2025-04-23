@@ -91,7 +91,6 @@ class ModelSelector:
 |[NameSpace](#namespace-construct)||
 |[SharedService](#shared-service-directory-structure-and-construct)|Directory Structure and construct|
 |[Actions](#actions---directory-structure-and-construct)|Directory structure and construct|
-
 |Agent - Reasoning Framework|LangGraph|Langgraph|State, Graph, Nodes, Edges, Chains as per MRF|
 |Agent- Action| APIs and Composio | APIs and Composio | |
 
@@ -122,7 +121,7 @@ class RMAgent:
 
 #### Framework Construct
 
-```peer_comparison``` Example 
+##### 1. Peer Comparison 
 
 ```json
 {
@@ -137,13 +136,83 @@ class RMAgent:
     "leverage_comparison",
     "peer_scoring_summary"
   ],
-  "data_required": ["external/ar", "internal/c360"],
+  "data_required": [
+    "external/ar/company/{ticker}",
+    "internal/c360/customer/{cust_id}",
+    "internal/insights/industry/{industry_id}"
+  ],
   "fallback_policy": {
     "min_peer_count": 3,
     "on_missing_data": "skip_task"
   }
 }
 ```
+##### 2. Debt Profile Analysis 
+
+```json
+{
+  "framework_id": "debt_profile_analysis",
+  "name": "Debt Profile Analysis",
+  "owned_by": "RM Agent",
+  "intent_triggers": [
+    "analyze debt structure",
+    "debt profile",
+    "how leveraged is the company",
+    "maturity wall",
+    "debt service risk"
+  ],
+  "tasks": [
+    "debt_maturity_schedule",
+    "leverage_analysis",
+    "debt_service_coverage",
+    "refinancing_risk"
+  ],
+  "data_required": [
+    "external/ar/company/{ticker}",
+    "internal/c360/customer/{cust_id}",
+    "internal/insights/customer/{cust_id}"
+  ],
+  "fallback_policy": {
+    "min_debt_fields": 2,
+    "on_missing_data": "warn_and_continue"
+  }
+}
+
+```
+Note: Debt schedules may be partially extractable from AR. Simulated debt tables (if not modeled in MVP-1) will limit richness of this analysis.
+
+##### 3.Financing Need Assessment 
+
+```json 
+{
+  "framework_id": "financing_need_assessment",
+  "name": "Financing Needs Assessment",
+  "owned_by": "RM Agent",
+  "intent_triggers": [
+    "does this company need funding",
+    "assess financing needs",
+    "future funding requirement",
+    "cash gap",
+    "liquidity need"
+  ],
+  "tasks": [
+    "cash_flow_gap_analysis",
+    "capex_vs_funding_match",
+    "short_term_liquidity_check",
+    "historical_financing_pattern"
+  ],
+  "data_required": [
+    "external/ar/company/{ticker}",
+    "internal/c360/customer/{cust_id}",
+    "internal/insights/customer/{cust_id}"
+  ],
+  "fallback_policy": {
+    "min_years_data": 2,
+    "on_missing_data": "explain_limitation"
+  }
+}
+```
+Note: If cashflow simulation (e.g. internal/treasury/cashflow) isn’t part of MVP-1, the framework may rely heavily on narrative extraction from AR and inferred insights from internal/insights/customer.
 
 #### Task Construct
 
