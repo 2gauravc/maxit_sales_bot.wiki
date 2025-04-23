@@ -13,7 +13,7 @@
 
 |Construct| Remarks|
 |---------|---------|
-|Agent|[Agent Construct][agent_construct]. Only RM Agent for now.|
+|Agent|[Agent Construct](#Agent-Construct). Only RM Agent for now.|
 |Framework|See definition below. Auto discovery supported|
 |Task|Class definition|Class definition|See definition below. Auto discovery supported.|
 |Blueprint|Class definition|Class definition|See definition below. Auto discovery and auto registration supported.|
@@ -36,9 +36,8 @@
 |C360 |Postgres|Postgres |Fields - Name, Industry, Ticker, Cust_ID, Cash, Loan, Loan Utilization, RM ID  .. |
 |People Master| Postgres | Postgres|Fields - RMID, RM Name, RM Lcoation, RM Email, TLID, TLName, TlEmail, TL Location|
 
-<a name="agent_construct">
 
-**Agent Class Definition**
+#### Agent Construct
 
 ```python
 class RMAgent:
@@ -648,7 +647,3 @@ Each agent should declare what it needs to function:
 
 ## How components and capabilities enable the 1) Concept Illustrations and 2) User Journeys
 
-
-
-
-[agent_construct]: #agent_construct
