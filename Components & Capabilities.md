@@ -23,7 +23,7 @@
 |[TemplateRunner](#templaterunner-construct)|Executes template using tools|
 |[StructuredDocument](#structureddocument-construct)|Stores clean, enriched fields|
 |[NameSpace](#namespace-construct)||
-|[SharedService](#shared-service-directory-structure-and-construct|Directory Structure and construct|
+|[SharedService](#shared-service-directory-structure-and-construct)|Directory Structure and construct|
 |[Actions](#actions---directory-structure-and-construct)|Directory structure and construct|
 
 |Agent - Reasoning Framework|LangGraph|Langgraph||
