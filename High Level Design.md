@@ -287,6 +287,38 @@ If no blueprint passes → circuit_breaker: true, task marked skipped
 | Record user feedback                   | `feedback_logger`        | Task ID, rating                              | Feedback log                                | Optional but useful                       |
 | Summarize feedback                     | `feedback_logger`        | Agent ID                                     | Feedback summary                            |                                             |
 
+**Visual Representation of the Framework**
+
+```mermaid
+flowchart TD
+    A[User Query] --> B{Query Type Classifier}
+    B -->|Factual| C[RAG Lookup / Web Search]
+    B -->|Analytical| D[Extract Entity Names]
+    
+    subgraph User Intent & Planning
+        D --> E[Match Entities]
+        E --> F[Extract Intent]
+        F --> G{Match Framework?}
+        G -->|Yes| H[Match Tasks]
+        G -->|No| I[Develop Framework 'On the Fly']
+        I --> J[Match Tasks]
+        H --> K[Final Task List]
+        J --> K
+    end
+
+    K --> L[Determine Namespace]
+    
+    subgraph Access & Readiness
+        L --> M[List Available Data]
+        M --> N[Evaluate Access Policy]
+    end
+
+    subgraph Execution Routing
+        N --> O[Blueprint Router & Circuit Breaker]
+    end
+```
+
+
 ## 11. Memory 
 
 **Long Term Memory**

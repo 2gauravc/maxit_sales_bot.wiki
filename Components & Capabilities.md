@@ -92,7 +92,7 @@ class ModelSelector:
 |[SharedService](#shared-service-directory-structure-and-construct)|Directory Structure and construct|
 |[Actions](#actions---directory-structure-and-construct)|Directory structure and construct|
 
-|Agent - Reasoning Framework|LangGraph|Langgraph||
+|Agent - Reasoning Framework|LangGraph|Langgraph|State, Graph, Nodes, Edges, Chains as per MRF|
 |Agent- Action| APIs and Composio | APIs and Composio | |
 
 |Agent- Long Term Memory|Mongo Local|AWS DocumentDB||
