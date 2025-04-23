@@ -34,6 +34,47 @@
 |MVP-1 | Use Sonnet for orchestration + key blueprints; Haiku for summaries|
 |Prod Scale | Gradually introduce Titan / smaller models with benchmarking|
 
+**Model Selector Class**
+
+```python
+class ModelSelector:
+    """
+    Selects appropriate LLM model for a given task or reasoning context.
+    """
+
+    def __init__(self):
+        self.registry = {
+            "orchestrator": "claude-sonnet",
+            "task_reasoning_high": "claude-sonnet",
+            "task_reasoning_light": "titan-express",
+            "model_evaluation": "titan-express",
+            "prompt_filling": None,  # Template engine
+            "fallback_narrative": "claude-haiku",
+            "action_drafting": "claude-sonnet",
+            "self_training": "claude-sonnet",
+            "feedback_summary": "titan-express"
+        }
+
+    def select(self, use_case: str, fallback_ok=True) -> str:
+        """
+        Choose a model based on the reasoning use case.
+
+        Args:
+            use_case (str): one of the registered categories.
+            fallback_ok (bool): return fallback model if use_case is unknown.
+
+        Returns:
+            str or None: LLM model name (e.g., 'claude-sonnet') or None if not needed.
+        """
+        if use_case in self.registry:
+            return self.registry[use_case]
+
+        if fallback_ok:
+            return "claude-haiku"  # Lightest safe fallback
+        else:
+            raise ValueError(f"No model mapping for use case: {use_case}")
+```
+
 ### Code Constructs 
 
 |Construct| Remarks|
@@ -53,11 +94,9 @@
 
 |Agent - Reasoning Framework|LangGraph|Langgraph||
 |Agent- Action| APIs and Composio | APIs and Composio | |
+
 |Agent- Long Term Memory|Mongo Local|AWS DocumentDB||
 |Agent - Short Term Memory| ||
-|Knowledge Base| | | | 
-|C360 |Postgres|Postgres |Fields - Name, Industry, Ticker, Cust_ID, Cash, Loan, Loan Utilization, RM ID  .. |
-|People Master| Postgres | Postgres|Fields - RMID, RM Name, RM Lcoation, RM Email, TLID, TLName, TlEmail, TL Location|
 
 
 #### Agent Construct
