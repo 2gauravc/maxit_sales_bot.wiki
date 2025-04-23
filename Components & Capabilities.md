@@ -1,20 +1,30 @@
 
 ## Key Components  
 
-### High Level Key Components
+### Infrastructure Components 
 
 |Component| Dev| Prod|Remarks|
 |---------|----|---|---------|
 |ChatUI|OpenwebUI|OpenWebUI|Cognito support (PROD) TBC|
-|Agent|Class definition|Class definition|See definition below|
-|Framework|Class definition|Class definition|See definition below|
-|Task|Class definition|Class definition|See definition below|
-|Blueprint|Class definition|Class definition|See definition below|
+
+
+
+### Code Constructs 
+
+|Construct| Remarks|
+|---------|---------|
+|Agent|[Agent Construct][agent_construct]. Only RM Agent for now.|
+|Framework|See definition below. Auto discovery supported|
+|Task|Class definition|Class definition|See definition below. Auto discovery supported.|
+|Blueprint|Class definition|Class definition|See definition below. Auto discovery and auto registration supported.|
 |Data Sourcing|Class definition|Class definition|Defines origin, frequency, format. See definition below|
 |Data Ingestor|Class definition|Class definition|Fetches raw files/data. See definition below|
-|ExtractionTemplate|Class definition|Class definition|Declares what to extract. See definition below|
+|ExtractionTemplate|Class definition|Class definition|Declares what to extract. See definition below. Auto discovery and auto registration supported.|
 |TemplateRunner|Class definition|Class definition|Executes template using tools. See definition below|
 |StructuredDocument|Class definition|Class definition|Stores clean, enriched fields. See definition below|
+|NameSpace|Class definition|Class definition|See definition below|
+|SharedService|Class definition|Class definition|See definition below|
+|Actions|Class definition|Class definition|See directory structure and definition below|
 
 |Agent - Reasoning Framework|LangGraph|Langgraph||
 |Agent- Action| APIs and Composio | APIs and Composio | |
@@ -26,9 +36,10 @@
 |C360 |Postgres|Postgres |Fields - Name, Industry, Ticker, Cust_ID, Cash, Loan, Loan Utilization, RM ID  .. |
 |People Master| Postgres | Postgres|Fields - RMID, RM Name, RM Lcoation, RM Email, TLID, TLName, TlEmail, TL Location|
 
-
+<a name="agent_construct">
+[def]: #agent_construct
 **Agent Class Definition**
-```json
+```python
 class RMAgent:
     def __init__(self, user_id, user_role):
         self.user_id = user_id
@@ -45,9 +56,11 @@ class RMAgent:
         result = self.execute(task_plan)
         return result
 ```
+</a>
 
 **Framework Class Definition**
-```peer_comparison```
+
+```peer_comparison``` Example 
 
 ```json
 {
@@ -71,9 +84,10 @@ class RMAgent:
 ```
 
 **Task Class Definition**
-```revenue_comparison```
 
-```json
+```revenue_comparison``` Example
+
+```python
 {
   from typing import List, Optional, Dict
   class Task:
@@ -104,7 +118,7 @@ class RMAgent:
 **Blueprint Class Definition**
 ```rev_compare_saas_v1```
 
-```json
+```python
 {
 
   from typing import List, Dict, Union, Optional
@@ -204,6 +218,102 @@ class StructuredDocument:
         self.template_id = template_id
         self.extracted_fields = extracted_fields
         self.namespace = namespace  # NEW: Used for storage, retrieval, access
+```
+
+**Namespace Class Definition** 
+```python
+class Namespace:
+    def __init__(self, path: str, owner_agent: str, license_terms: dict, display_rules: dict):
+        self.path = path  # e.g. internal/insights/customer/ABC
+        self.owner_agent = owner_agent
+        self.license_terms = license_terms
+        self.display_rules = display_rules
+
+    def is_accessible(self, role: str) -> bool:
+        ...
+```
+
+**Shared Service Directory Structure and class definition** 
+
+```pgsql
+shared_services/
+├── client_utils/
+│   └── customer_resolver.py
+│   └── peer_selector.py
+├── infra/
+│   └── blueprint_runner.py
+│   └── data_fetcher.py
+├── security/
+│   └── namespace_manager.py
+│   └── policy_engine.py
+├── ux/
+│   └── action_dispatcher.py
+│   └── feedback_logger.py
+├── prompt_utils/
+│   └── prompt_filler.py
+│   └── redactor.py
+```
+
+```python
+class CustomerResolver:
+    def resolve(self, name: str) -> str:
+        """Find internal customer ID from display name"""
+        ...
+
+    def resolve_ticker(self, name: str) -> str:
+        """Map company name to ticker symbol"""
+        ...
+
+    def resolve_from_ticker(self, ticker: str) -> str:
+        """Get customer ID from ticker"""
+        ...
+
+    def get_customer_metadata(self, customer_id: str) -> dict:
+        """Return metadata such as industry, geography, segment"""
+        ...
+```
+
+**Actions - Directory structure and class definition**
+
+```graphql
+actions/
+├── __init__.py
+├── action_dispatcher.py  # High-level runner
+├── insight_saver.py      # Save to Client Intelligence
+├── email_sender.py       # Integrates with Composio
+├── crm_syncer.py         # Placeholder for CRM integration
+```
+
+```python
+# insight_saver.py
+class InsightSaver:
+    def save_as_analysis(self, insight_payload: dict, context: dict):
+        ...
+
+    def save_as_opportunity(self, insight_payload: dict, context: dict):
+        ...
+```
+
+```python 
+# email_sender.py
+class EmailSender:
+    def send(self, to: List[str], subject: str, body: str):
+        # Can integrate Composio here
+        ...
+```
+
+```python 
+class ActionDispatcher:
+    def __init__(self):
+        self.insight_saver = InsightSaver()
+        self.email_sender = EmailSender()
+    
+    def dispatch(self, action_type: str, payload: dict):
+        if action_type == "save_as_analysis":
+            return self.insight_saver.save_as_analysis(payload["data"], payload["context"])
+        if action_type == "send_email":
+            return self.email_sender.send(payload["to"], payload["subject"], payload["body"])
+        ...
 ```
 
 ## Capabilities 
@@ -536,3 +646,8 @@ Each agent should declare what it needs to function:
 
 
 ## How components and capabilities enable the 1) Concept Illustrations and 2) User Journeys
+
+
+
+
+[agent_construct]: #agent_construct
