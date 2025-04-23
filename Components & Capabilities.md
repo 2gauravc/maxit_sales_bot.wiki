@@ -13,18 +13,18 @@
 
 |Construct| Remarks|
 |---------|---------|
-|Agent|[Agent Construct](#Agent-Construct). Only RM Agent for now.|
-|Framework|See definition below. Auto discovery supported|
-|Task|Class definition|Class definition|See definition below. Auto discovery supported.|
-|Blueprint|Class definition|Class definition|See definition below. Auto discovery and auto registration supported.|
-|Data Sourcing|Class definition|Class definition|Defines origin, frequency, format. See definition below|
-|Data Ingestor|Class definition|Class definition|Fetches raw files/data. See definition below|
-|ExtractionTemplate|Class definition|Class definition|Declares what to extract. See definition below. Auto discovery and auto registration supported.|
-|TemplateRunner|Class definition|Class definition|Executes template using tools. See definition below|
-|StructuredDocument|Class definition|Class definition|Stores clean, enriched fields. See definition below|
-|NameSpace|Class definition|Class definition|See definition below|
-|SharedService|Class definition|Class definition|See definition below|
-|Actions|Class definition|Class definition|See directory structure and definition below|
+|[Agent](#Agent-Construct)|Only RM Agent for now.|
+|[Framework](#framework-construct)|Auto discovery supported|
+|[Task](#task-construct)|Auto discovery supported.|
+|[Blueprint](#blueprint-construct)| Auto discovery and auto registration supported.|
+|[Data Sourcing](#data-sourcing-construct)|Defines origin, frequency, format|
+|[Data Ingestor](#data-ingestor-construct)|Fetches raw files/data|
+|[ExtractionTemplate](#extractiontemplate-construct)| Declares what to extract. Auto discovery and auto registration supported.|
+|[TemplateRunner](#templaterunner-construct)|Executes template using tools|
+|[StructuredDocument](#structureddocument-construct)|Stores clean, enriched fields|
+|[NameSpace](#namespace-construct)||
+|[SharedService](#shared-service-directory-structure-and-construct|Directory Structure and construct|
+|[Actions](#actions---directory-structure-and-construct)|Directory structure and construct|
 
 |Agent - Reasoning Framework|LangGraph|Langgraph||
 |Agent- Action| APIs and Composio | APIs and Composio | |
@@ -58,7 +58,7 @@ class RMAgent:
 ```
 </a>
 
-**Framework Class Definition**
+#### Framework Construct
 
 ```peer_comparison``` Example 
 
@@ -83,7 +83,7 @@ class RMAgent:
 }
 ```
 
-**Task Class Definition**
+#### Task Construct
 
 ```revenue_comparison``` Example
 
@@ -115,8 +115,9 @@ class RMAgent:
 }
 ```
 
-**Blueprint Class Definition**
-```rev_compare_saas_v1```
+#### Blueprint Construct
+
+```rev_compare_saas_v1``` Example
 
 ```python
 {
@@ -152,7 +153,8 @@ class Blueprint:
 
 ```
 
-**Data Sourcing - Class Definition**
+#### Data Sourcing Construct 
+
 ```python
 class DataSource:
     def __init__(self, source_id: str, source_type: str, frequency: str, format: str, use_cases: list):
@@ -163,7 +165,8 @@ class DataSource:
         self.use_cases = use_cases  # e.g., ["peer_benchmarking", "debt_analysis"]
 ```
 
-**Data Ingestor - Class Definition**
+#### Data Ingestor Construct
+
 ```python
 class DataIngestor:
     def __init__(self, source: DataSource):
@@ -174,7 +177,8 @@ class DataIngestor:
         return "/tmp/ar_AVGO_2024.pdf"
 ```
 
-**ExtractionTemplate - Class Definition**
+#### ExtractionTemplate Construct 
+
 ```python
 class ExtractionTemplate:
     def __init__(self, template_id: str, name: str, fields_to_extract: list, applicable_source: str, industry_scope: list = None):
@@ -185,7 +189,8 @@ class ExtractionTemplate:
         self.industry_scope = industry_scope or []
 ```
 
-**TemplateRunner - Class Definition**
+#### TemplateRunner Construct 
+
 ```python
 class TemplateRunner:
     def __init__(self, template: ExtractionTemplate):
@@ -200,7 +205,8 @@ class TemplateRunner:
         return results
 ```
 
-**StructuredDocument (LTM Object) - Class Definition**
+#### StructuredDocument Construct
+
 ```python
 class StructuredDocument:
     def __init__(
@@ -220,7 +226,8 @@ class StructuredDocument:
         self.namespace = namespace  # NEW: Used for storage, retrieval, access
 ```
 
-**Namespace Class Definition** 
+#### Namespace Construct 
+
 ```python
 class Namespace:
     def __init__(self, path: str, owner_agent: str, license_terms: dict, display_rules: dict):
@@ -233,7 +240,7 @@ class Namespace:
         ...
 ```
 
-**Shared Service Directory Structure and class definition** 
+#### Shared Service Directory Structure and Construct 
 
 ```pgsql
 shared_services/
@@ -273,7 +280,7 @@ class CustomerResolver:
         ...
 ```
 
-**Actions - Directory structure and class definition**
+#### Actions - Directory Structure and Construct
 
 ```graphql
 actions/
