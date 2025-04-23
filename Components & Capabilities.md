@@ -7,13 +7,13 @@
 |---------|----|---|---------|
 |ChatUI|OpenwebUI|OpenWebUI|Cognito support (PROD) TBC|
 |Orchestrator / Agent Host|LangGraph|LangGraph|State, Graph, Nodes, Edges, Chains as per MRF| 
-|Vector Store|XXX|OpenSearch|Needed only if using RAG / embeddings|
+|Vector Store|FAISS|OpenSearch|Needed only if using RAG / embeddings|
 |Document Store|MongoDB Local|AWS DocumentDB|	For storing structured + unstructured documents like Client Intelligence LTM|
 |Authentication|Local JWT + Postgres (or SQLite)|AWS Cognito |	Integration with OpenWebUI and downstream Lambda/Auth middleware |
 |Authorization| JWT + local RBAC |Cognito (Groups/Claims) → API Gateway Authorizer → Lambda middleware → Namespace & Task-level access |Role/Team/Namespace enforcement| 
 |Relational DB|Postgres - Local|RDS - Postgres|For persistent structured memory, user state, audit logs|
 |File Store|Local|S3|	Raw files: AR PDFs, extracted templates, summary logs. Directory structure TBD|
-|[LLM Provider](#llm-strategy-for-maxit|Groq (Local)| Bedrock| See naunces below|
+|[LLM Provider](#llm-strategy-for-maxit)|Groq (Local)| Bedrock| See naunces below|
 
 #### LLM Strategy for Maxit 
 
@@ -29,6 +29,7 @@
 |8.| User Feedback Interpretation | Summarize or categorize textual feedback from user | Label as helpful, unclear, off-topic|Claude Haiku or Titan|
 
 |Phase | Strategy|
+|------|---------|
 |Dev | Use Claude Sonnet or GPT-4 for fast iterations|
 |MVP-1 | Use Sonnet for orchestration + key blueprints; Haiku for summaries|
 |Prod Scale | Gradually introduce Titan / smaller models with benchmarking|
