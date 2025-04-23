@@ -6,8 +6,32 @@
 |Component| Dev| Prod|Remarks|
 |---------|----|---|---------|
 |ChatUI|OpenwebUI|OpenWebUI|Cognito support (PROD) TBC|
+|Orchestrator / Agent Host|LangGraph|LangGraph|State, Graph, Nodes, Edges, Chains as per MRF| 
+|Vector Store|XXX|OpenSearch|Needed only if using RAG / embeddings|
+|Document Store|MongoDB Local|AWS DocumentDB|	For storing structured + unstructured documents like Client Intelligence LTM|
+|Authentication|Local JWT + Postgres (or SQLite)|AWS Cognito |	Integration with OpenWebUI and downstream Lambda/Auth middleware |
+|Authorization| JWT + local RBAC |Cognito (Groups/Claims) → API Gateway Authorizer → Lambda middleware → Namespace & Task-level access |Role/Team/Namespace enforcement| 
+|Relational DB|Postgres - Local|RDS - Postgres|For persistent structured memory, user state, audit logs|
+|File Store|Local|S3|	Raw files: AR PDFs, extracted templates, summary logs. Directory structure TBD|
+|[LLM Provider](#llm-strategy-for-maxit|Groq (Local)| Bedrock| See naunces below|
 
+#### LLM Strategy for Maxit 
 
+|Sr.|Use Case Category | Description | Maxit Context / Example|Model recommendation|
+|---|------------------|-------------|------------------------|--------------------|
+|1.| Orchestrator Agent | Understand user query, manage reasoning flow | LangGraph nodes: intent classification, framework pick|Claude Sonnet or OpenAI GPT-4 Turbo|
+|2.| Task-Level Logic | Tasks that require reasoning, summarization, benchmarking, etc. | Peer Comparison, Debt Analysis, etc.|Claude Sonnet for most; fallback to Titan|
+|3.| Model Evaluation | Score the LLM output quality using another LLM (e.g., for self-review) | Run evals, classify as high/low confidence|Smaller model (e.g., Titan Express) or Claude Haiku|
+|4.| Prompt Template Filler | Inject input variables into structured prompts, with dynamic context | E.g., peer names, metrics, tone|Smaller model (if required)|
+|5. |Fallback Generator | If template logic fails or is low-confidence, fall back to LLM rewrite | “If no chart → generate narrative summary”|Claude Haiku (fast, cheap)|
+|6.| Post-Task Action Drafting | Generate an email or pitch based on task output | E.g., "Send summary to product advisor"|Claude Sonnet or GPT-4 Turbo|
+|7.| Few-shot Self-Training | Use one LLM to create training data or fine-tune prompts/templates | Self-bootstrap custom task variants|Claude Sonnet or GPT-4 Turbo|
+|8.| User Feedback Interpretation | Summarize or categorize textual feedback from user | Label as helpful, unclear, off-topic|Claude Haiku or Titan|
+
+|Phase | Strategy|
+|Dev | Use Claude Sonnet or GPT-4 for fast iterations|
+|MVP-1 | Use Sonnet for orchestration + key blueprints; Haiku for summaries|
+|Prod Scale | Gradually introduce Titan / smaller models with benchmarking|
 
 ### Code Constructs 
 
@@ -31,8 +55,6 @@
 |Agent- Long Term Memory|Mongo Local|AWS DocumentDB||
 |Agent - Short Term Memory| ||
 |Knowledge Base| | | | 
-|Authentication|Local JWT + Postgres (or SQLite)|AWS Cognito |Integration with OpenWebUI TBC |
-|Authorization| JWT + local RBAC |Cognito + groups/claims (API Gateway → Cognito Authorizer → Custom Lambda middleware) | | 
 |C360 |Postgres|Postgres |Fields - Name, Industry, Ticker, Cust_ID, Cash, Loan, Loan Utilization, RM ID  .. |
 |People Master| Postgres | Postgres|Fields - RMID, RM Name, RM Lcoation, RM Email, TLID, TLName, TlEmail, TL Location|
 
