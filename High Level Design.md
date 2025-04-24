@@ -325,7 +325,8 @@ flowchart TD
 
 |Use Case| Episodic Memory<br>(events & timelines)| Semantic Memory<br>(facts & structured knowledge)|Procedural Memory<br>(how to perform tasks or workflows)|
 |-----------------------|----------------|-----------------|-----------|
-|Client - About | Past interactions or major events (e.g., onboarding date, risk review meeting), Actions taken| Client profile, sector, financial metrics, hierarchy, location, peers | Reasoning - Frameworks, tasks and blueprints, Action Metadata|
+|Client - About | Past interactions or major events (e.g. risk review meeting, investor call), Actions taken, new data ingested| Client profile, sector, financial metrics, hierarchy, location, peer set | Reasoning - Frameworks, tasks and blueprints, Action Metadata|
+
 |Relationship - Opportunities|Opportunity opened on Jan 10, follow-up call on Feb 15, proposal sent|Type of opportunity, product involved, stage in lifecycle|
 
 
@@ -400,15 +401,23 @@ Ties to other constructs:
 
 ## 14. Tools 
 
-Executable functions Maxit can invoke during task execution, reasoning, or interaction.
+Usage of tools in Maxit is different from the typical orchestrator agent. 
 
-Tools include: 
+- Typical Orchestrator Agent uses tools (RAG, web search, calculators) to directly answer user prompts in a flat, reactive way — it’s both planner and executor
+- Maxit Orchestrator Agent uses tools mainly for one-off lookups; for analytical queries, it delegates to frameworks and blueprints that own the reasoning and tool invocation
+- This separation ensures Maxit can scale structured reasoning without bloating the Orchestrator with complex execution logic.
+Executable functions Maxit can invoke during task execution, reasoning, or interaction
 
-- `Data Tools`: `fetch_data()`, `extract_sections()`, `convert_to_schema()`
-- `Execution Tools`: `run_blueprint()`, `fill_prompt()`, `generate_from_model()`
-- `Policy Tools`: `evaluate_policy()`, `check_license_rules()`
-- `Shared Service (or Utility) Tools`: `resolve_customer()`, `get_peers()`
-- `Action Tools`: `trigger_action()`, `log_action_outcome()`
+### 🔧 Maxit Tool Categories
+
+| Category                 | Purpose                                                                      | Example Tools                                                                 |
+|--------------------------|------------------------------------------------------------------------------|--------------------------------------------------------------------------------|
+| **Data Tools**           | Retrieve, parse, and structure raw information from internal or external sources | `fetch_data()`, `extract_sections()`, `convert_to_schema()`                    |
+| **Execution Tools**      | Generate, execute, or reason using models and logic flows                   | `run_blueprint()`, `fill_prompt()`, `generate_from_model()`, `invoke_task()`   |
+| **Policy & Governance Tools** | Enforce internal rules, access control, licensing, and compliance         | `evaluate_policy()`, `check_license_rules()`, `enforce_namespace_scope()`      |
+| **Shared Service Tools** | Lookups and utilities that span namespaces or entities                      | `resolve_customer()`, `get_peers()`, `get_ownership_tree()`                    |
+| **Action Tools**         | Trigger downstream effects or user-facing results                           | `trigger_action()`, `log_action_outcome()`, `start_teams_chat()`, `save_to_intelligence()` |
+| **Monitoring & Validation Tools** | Log outputs, evaluate quality, and enable feedback loops                 | `log_output_score()`, `send_to_opik()`, `track_eval_metric()`                  |
+| **Memory Tools**         | Access long-term memory or recall relevant past context                     | `get_memory_snapshot()`, `recall_related_deals()`, `retrieve_call_reports()`   |
 
 They are modular, stateless, and shared across agents and services.
-

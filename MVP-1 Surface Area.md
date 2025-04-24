@@ -145,7 +145,7 @@ Tasks: Global Task Registry for MVP-1
 |28.| financing_trigger_flag    | trigger_scorecard_semis_v1           | Semiconductors         |
 
 ### 5. Data  
-5 data sources. 
+6 data sources. 
 
 |Sr.| Source Type        | Frequency | Format          | Use Cases                                      |
 |---| ------------------ | --------- | --------------- | ---------------------------------------------- |
@@ -154,10 +154,12 @@ Tasks: Global Task Registry for MVP-1
 |3.| News Headlines | Daily     | Title + Summary | Triggers, sentiment, risk/opportunity insights |
 |4.| Stock Prices  | Daily     | Ticker + Values | Volatility detection, peer ranking             |
 |5.| Simulated Txns | Weekly    | JSON / CSV      | WC stress, cash flow, internal behavior trends |
+|6.| Call report | Adhoc     | text (via chat)      | Financing Need |
+
 
 ### 6. Namespaces 
 
-9 namespaces. 
+10 namespaces. 
 
 Each namespace is:
 -Associated with a domain-specialist agent
@@ -176,6 +178,8 @@ Each namespace is:
 |7. |internal/insights/customer/{cust_id}| Insights generated for a specific customer|RM Agent (or its sub-agent)|
 |8. |internal/insights/industry/{industry_id} | Aggregated insights generated for an industry or peer group|Industry Agent (or its sub-agent)|
 |9.| internal/users/{rm_id}/ | Personal workspace for RMs — drafts, saved views, scratchpad |User Context Agent or its sub-agent|
+|10.| internal/callreport/customer/{cust_id}|	Unstructured call notes or RM-client interactions| RM Agent (or its sub-agent)|
+
 
 ### 7. Router [NOT NEEDED - MRF will do this]
 
@@ -235,7 +239,38 @@ Each namespace is:
 
 ### 11. Memory 
 
-**Long Term Memory**
+
+#### Long Term Memory
+
+**Use Case - About the Client**
+
+### ✅ MVP-1 Scope for Long-Term Memory  
+
+**Use Case: About the Client**
+
+| Memory Type   | In-Scope Elements| Notes  |
+|---------------|------------------|--------|
+| Episodic  | a. Framework / Task / Blueprint Runs — e.g. `peer_comparison`, `financing_needs_detector` | Stored with timestamp, input parameters, and output snapshot|                              |
+|           | b. Data Events — Sourcing (e.g. contract), ingestion (e.g. new AR), extraction (e.g. template run)| Traceable events with source, date, and change summary|                                    |
+| Semantic  | a. Static Metadata — Industry, location, ownership, key people, peer set | Initially from C360 or extracted from ARs |
+|           | b. Financials — Revenue, EBITDA, Debt, etc.| Treated as structured semantic memory|
+|           | c. Strategic Tags — e.g. “Growth-focused”, “Working capital intensive”  | Optional; based on classification engine|
+|           | d. Other Banking relationships |Who does the client bank with, what do use them for    |
+|Procedural | a. Company-Specific Blueprints — E.g. “Always include WC stress test for XYZ Ltd” | Customized task paths based on known client behavior|
+|            |b. Response Triggers — Client Specific E.g. "If XYZ Ltd’s debt ratio worsens, suggest refinancing" | Connects to semantic memory updates + event conditions |
+
+
+**Use Case: Relationship**
+
+| Memory Type   | In-Scope Elements| Notes  |
+|---------------|------------------|--------|
+|Episodic       | a. Call Reports — Entered conversationally via chat, tagged to customer |Stored in `internal/callreport/customer/{id}`|
+|               | b. Past Actions log| What actions were taken , e.g. email sent|
+|               | c. Opportunties| Opportunities being pursued, dropped etc.|
+|Semantic       | a. Known product need (e.g. FX hedging)|Does the client hedge FX, what amount etc.    |
+|               | b. Customer's perception of the bank|Does the client hedge FX, what amount etc.    |
+
+| Procedural| a. Contact Info — Preferred contact (e.g. CFO), contact method, protocol  |Pulled from C360; available as context in workflows|
 
 
 1. Client 
