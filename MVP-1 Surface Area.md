@@ -239,7 +239,6 @@ Each namespace is:
 
 ### 11. Memory 
 
-
 #### Long Term Memory
 
 **Use Case - About the Client**
@@ -283,10 +282,34 @@ Each namespace is:
 | Procedural| a. Blueprint Preferences — Frequently used workflows or configuration settings  | E.g. "Always include peer benchmark slide in pitch"   |
 |           | b. Trigger Rules — User-specific alert conditions | E.g. “Notify me if revenue drops >25% for any client” (optional)|
 
-Other aspecst of LT memory not tied to individual use case: 
+Other aspects of LT memory not tied to individual use case: 
 1. Chat Sessions 
 
+**Implementation** 
+
+|Memory|Dev|Prod|Remarks|
+|------|---|----|-------|
+|Episodic|Postgres|DynamoDB||
+|Semantic|MongoDB Local|AWS Document DB||
+|Procedural|JSON/YAML|DynamoDB||
+
+#### Short Term Memory 
+
+
+#### Other Aspects of Memory 
+
+1. Retrieval System
+2. Memory Consolidation: What to remember long term
+    - What to transfer from Episodic to Semantic or Procedural memory 
+3. Memory Consolidation; What to forget?
+    - Time based decay
+4. Integrate memory with agent reasoning 
+    - Context Preparation: Incorporate relevant memories into context window 
+    - In-process retrieval: Pull additional memories during reasoning process
+    - Post reponse consolidation: Indentify new information for storage based on user interaction 
+
 **Short Term Memory**
+
 
 
 ## 12. Security: Authentication, Authorization, Policy Enforcement, and Auditing

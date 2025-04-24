@@ -9,11 +9,11 @@
 |Orchestrator / Agent Host|LangGraph|LangGraph|State, Graph, Nodes, Edges, Chains as per MRF| 
 |Vector Store|FAISS|OpenSearch|Needed only if using RAG / embeddings|
 |Document Store|MongoDB Local|AWS DocumentDB|	For storing structured + unstructured documents like Client Intelligence LTM|
-|Authentication|Local JWT + Postgres (or SQLite)|AWS Cognito |	Integration with OpenWebUI and downstream Lambda/Auth middleware. IAM provides fine-grained access control to APIs, resources, and data|
+|Relational DB|Postgres - Local|RDS - Postgres|For episodic memory, user state, audit logs|
+|File Store|Local|S3|	Raw files: AR PDFs, extracted templates, summary logs. Directory structure TBD|
+|Authentication|Local JWT + Postgres|AWS Cognito |	Integration with OpenWebUI and downstream Lambda/Auth middleware. IAM provides fine-grained access control to APIs, resources, and data|
 |Authorization| JWT + local RBAC |Cognito (Groups/Claims) → API Gateway Authorizer → Lambda middleware → Namespace & Task-level access |Role/Team/Namespace enforcement. IAM enforces fine-grained access to AWS APIs and services.|
 |Session Management | JWTs with local expiry & refresh logic | Cognito-hosted UI or OpenWebUI integration; token storage in browser | Manages login state, token refresh, session timeout. Supports secure OAuth2/OIDC flows with access and refresh tokens. |
-|Relational DB|Postgres - Local|RDS - Postgres|For persistent structured memory, user state, audit logs|
-|File Store|Local|S3|	Raw files: AR PDFs, extracted templates, summary logs. Directory structure TBD|
 |[LLM Provider](#llm-strategy-for-maxit)|Groq (Local)| Bedrock| See naunces below|
 |Outcome Validation|Opik (Comet)| SageMaker Experiments (for tracking outputs, prompts, model versions), CloudWatch Logs (for storing and monitoring responses), and Amazon A2I (for optional human feedback)|TBC|
 

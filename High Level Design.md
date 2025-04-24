@@ -321,7 +321,9 @@ flowchart TD
 
 ## 11. Memory 
 
-### Long Term Memory
+### Long Term Memory 
+
+**Use Cases**
 
 1. Client (RM Agent or its sub-Agent)
 2. Relationship (RM Agent) 
@@ -340,8 +342,37 @@ flowchart TD
 7. Industry (Industry Agent or its sub-agent)
 8. Macroeconomic (Macroeconomic Agent or its sub-Agent)
 
+**Types** 
+
+1. Episodic - decide persistence window 
+2. Semantic - Domain knowledge (including compliance requirements)
+3. Procedural - Fluidity vs. structure 
+
 ### Short Term Memory
 
+**Context Window**
+
+**Attention Mechanisms**
+
+**Token Management**
+
+
+### Other aspects of  Memory
+
+1. Retrieval System: Bring up right memories at the right time (RAG)
+2. Memory Consolidation: What to remember long term
+    - What to transfer from Episodic to Semantic or Procedural memory 
+    - Importance based - Evaluate significance of new information 
+    - Frequency based consolidation
+    - Explicit consolidation  
+3. Memory Consolidation; What to forget?
+    - Time based decay
+4. Integrate memory with agent reasoning 
+    - Context Preparation: Incorporate relevant memories into context window 
+    - In-process retrieval: Pull additional memories during reasoning process
+    - Post reponse consolidation: Indentify new information for storage based on user interaction 
+
+Aspects of 
 
 
 ### Feedback Loop 
