@@ -323,13 +323,6 @@ flowchart TD
 
 ### Long Term Memory
 
-|Use Case| Episodic Memory<br>(events & timelines)| Semantic Memory<br>(facts & structured knowledge)|Procedural Memory<br>(how to perform tasks or workflows)|
-|-----------------------|----------------|-----------------|-----------|
-|Client - About | Past interactions or major events (e.g. risk review meeting, investor call), Actions taken, new data ingested| Client profile, sector, financial metrics, hierarchy, location, peer set | Reasoning - Frameworks, tasks and blueprints, Action Metadata|
-
-|Relationship - Opportunities|Opportunity opened on Jan 10, follow-up call on Feb 15, proposal sent|Type of opportunity, product involved, stage in lifecycle|
-
-
 1. Client (RM Agent or its sub-Agent)
 2. Relationship (RM Agent) 
     - Opportunities (pursuing) 

@@ -159,7 +159,7 @@ Tasks: Global Task Registry for MVP-1
 
 ### 6. Namespaces 
 
-10 namespaces. 
+11 namespaces. 
 
 Each namespace is:
 -Associated with a domain-specialist agent
@@ -179,7 +179,7 @@ Each namespace is:
 |8. |internal/insights/industry/{industry_id} | Aggregated insights generated for an industry or peer group|Industry Agent (or its sub-agent)|
 |9.| internal/users/{rm_id}/ | Personal workspace for RMs — drafts, saved views, scratchpad |User Context Agent or its sub-agent|
 |10.| internal/callreport/customer/{cust_id}|	Unstructured call notes or RM-client interactions| RM Agent (or its sub-agent)|
-
+|11.| internal/users/{user_id}/sessions/{session_id}|Raw chat, auto tag with metadata|User Context Agent or its sub-agent|
 
 ### 7. Router [NOT NEEDED - MRF will do this]
 
@@ -206,7 +206,7 @@ Each namespace is:
 |7.|peer_selector| get_peer_group| Auto-fetch peers for an industry| `get_peer_group("Semiconductors")`|
 |8.|peer_selector| validate_peer_set| Ensure peer group meets task minimum | `validate_peer_set([...], min=3)`|
 |9.|namespace_manager| get_namespace| Construct namespace from type + entity | `get_namespace("customer", "c360")`|
-|10.|namespace_manager| list_available_data| Show what data is present for a task| `list_available_data("cust_123", "revenue_comparison")` |
+|10.|namespace_manager|list_available_data| Show what data is present for a task| `list_available_data("cust_123", "revenue_comparison")`|
 |11.|namespace_manager| validate_data_availability | Confirm required data exists| `validate_data_availability([...])`             |
 |12.|namespace_manager| get_data_summary | Provide metadata for a namespace| `get_data_summary("internal/c360/customer/XYZ")`|
 |13.|policy_engine | evaluate_policy | Check if user can access/act on data | `evaluate_policy("RM001", "external/ar/...")`   |
@@ -244,17 +244,13 @@ Each namespace is:
 
 **Use Case - About the Client**
 
-### ✅ MVP-1 Scope for Long-Term Memory  
-
-**Use Case: About the Client**
-
 | Memory Type   | In-Scope Elements| Notes  |
 |---------------|------------------|--------|
 | Episodic  | a. Framework / Task / Blueprint Runs — e.g. `peer_comparison`, `financing_needs_detector` | Stored with timestamp, input parameters, and output snapshot|                              |
 |           | b. Data Events — Sourcing (e.g. contract), ingestion (e.g. new AR), extraction (e.g. template run)| Traceable events with source, date, and change summary|                                    |
 | Semantic  | a. Static Metadata — Industry, location, ownership, key people, peer set | Initially from C360 or extracted from ARs |
 |           | b. Financials — Revenue, EBITDA, Debt, etc.| Treated as structured semantic memory|
-|           | c. Strategic Tags — e.g. “Growth-focused”, “Working capital intensive”  | Optional; based on classification engine|
+|           | c. Strategic Focus — e.g. “Expansion into Asia”, “IPO-ready”, “Deleveraging” | Inferred or RM-annotated intent-level understanding|
 |           | d. Other Banking relationships |Who does the client bank with, what do use them for    |
 |Procedural | a. Company-Specific Blueprints — E.g. “Always include WC stress test for XYZ Ltd” | Customized task paths based on known client behavior|
 |            |b. Response Triggers — Client Specific E.g. "If XYZ Ltd’s debt ratio worsens, suggest refinancing" | Connects to semantic memory updates + event conditions |
@@ -265,20 +261,31 @@ Each namespace is:
 | Memory Type   | In-Scope Elements| Notes  |
 |---------------|------------------|--------|
 |Episodic       | a. Call Reports — Entered conversationally via chat, tagged to customer |Stored in `internal/callreport/customer/{id}`|
-|               | b. Past Actions log| What actions were taken , e.g. email sent|
-|               | c. Opportunties| Opportunities being pursued, dropped etc.|
-|Semantic       | a. Known product need (e.g. FX hedging)|Does the client hedge FX, what amount etc.    |
-|               | b. Customer's perception of the bank|Does the client hedge FX, what amount etc.    |
+|               | b. Past Actions log| What actions were taken , e.g. email sent||
+|               | c. Opportunties| Opportunities being pursued, dropped etc.|Captures deal terms, timing, outcome; used for strategic patterning -> to semantic memory|
+|               | d. Past Deals — Closed or declined transactions (e.g. loans, FX, bonds)||
+|               | e. Past Pitchbooks — Decks presented to client during prior interactions | Indexed by topic, date, opportunity, and optionally outcome. Not the deck itself, but the summary content|
+|Semantic       | a. Known product need (e.g. FX hedging)|Does the client hedge FX, what amount etc.   ||
+|               | b. Customer's view of the bank|Only for Asia, for US Debt issuance  | |
+|               | c. Bank's view of the customer|What the customer should focus on, what is competition doing ||
+|               | d. Relationship Temperature — Inferred sentiment or engagement level | Based on call frequency, tone, issue resolution lag, etc. |
+| Procedural| a. Contact Info — Preferred contact (e.g. CFO), contact method, protocol  |Pulled from C360; available as context in workflows||
 
-| Procedural| a. Contact Info — Preferred contact (e.g. CFO), contact method, protocol  |Pulled from C360; available as context in workflows|
 
+**Use Case: User (RM / Team Lead)**
 
-1. Client 
-2. Relationship 
-    - Opportunities (pursuing) 
-    - Deals (ongoing, past) 
-    - Call reports 
-  
+| Memory Type   | In-Scope Elements | Notes   |
+|---------------|-------------------|---------|
+| Episodic  | a. Recent Activity — Last accessed clients, pitchbooks, blueprints | Enables task continuation and context-sensitive prompts|
+|           | b. Task History — Executed blueprints, data fetches, insight generations| Stored with task UUID, timestamp, and input parameters  |
+| Semantic  | a. User Role — RM, Team Lead, Industry focus, seniority | Pulled from user profile; enables filtered experiences|
+|           | b. Product/Sector Focus — Inferred from usage patterns  | Can guide proactive recommendations or homepage personalization|
+| Procedural| a. Blueprint Preferences — Frequently used workflows or configuration settings  | E.g. "Always include peer benchmark slide in pitch"   |
+|           | b. Trigger Rules — User-specific alert conditions | E.g. “Notify me if revenue drops >25% for any client” (optional)|
+
+Other aspecst of LT memory not tied to individual use case: 
+1. Chat Sessions 
+
 **Short Term Memory**
 
 
