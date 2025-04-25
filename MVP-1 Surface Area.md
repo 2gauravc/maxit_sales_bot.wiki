@@ -70,22 +70,11 @@ The initial capability layer Maxit exposes to RMs.
 
 ### 1. Agents 
 
-a) Maxit will have 1 Agent to begin with - the RM Agent
-b) For the near future the sub-agents (domain or functional) will just be internal execution helpers — no need to elevate them as "core concepts"
-
+--removed 
 
 ### 2. Frameworks
 
-|Sr.| Framework ID             | Task Name                          | Owned by Agent                |
-|--| ------------------------- | ---------------------------------- | ----------------------------- |
-|1.| peer_comparison           | Peer Comparison                    | RM Agent                      |
-|2.| debt_profile_analysis     | Debt Profile Analysis              | RM Agent                      |
-|3.| financing_need_assessment | Financing Needs Assessment         | RM Agent                      |
-
-3 frameworks. 
-- Peer Comparison
-- Debt Profile Analysis 
-- Financing  Need Assessment
+-- removed 
 
 ### 3. Tasks
 14 tasks (2 reused across 2 frameworks). 
@@ -241,6 +230,10 @@ Each namespace is:
 
 #### Long Term Memory
 
+Two Long term Memory Use cases are in view for MVP-1. 
+1. About the Client 
+2. About the Relationship 
+
 **Use Case - About the Client**
 
 | Memory Type   | In-Scope Elements| Notes  |
@@ -249,7 +242,7 @@ Each namespace is:
 |           | b. Data Events — Sourcing (e.g. contract), ingestion (e.g. new AR), extraction (e.g. template run)| Traceable events with source, date, and change summary|                                    |
 | Semantic  | a. Static Metadata — Industry, location, ownership, key people, peer set | Initially from C360 or extracted from ARs |
 |           | b. Financials — Revenue, EBITDA, Debt, etc.| Treated as structured semantic memory|
-|           | c. Strategic Focus — e.g. “Expansion into Asia”, “IPO-ready”, “Deleveraging” | Inferred or RM-annotated intent-level understanding|
+|           | c. Strategic Focus — e.g. "Expansion into Asia", "IPO-ready", "Deleveraging" | Inferred or RM-annotated intent-level understanding|
 |           | d. Other Banking relationships |Who does the client bank with, what do use them for    |
 |Procedural | a. Company-Specific Blueprints — E.g. “Always include WC stress test for XYZ Ltd” | Customized task paths based on known client behavior|
 |            |b. Response Triggers — Client Specific E.g. "If XYZ Ltd’s debt ratio worsens, suggest refinancing" | Connects to semantic memory updates + event conditions |
@@ -295,6 +288,9 @@ Other aspects of LT memory not tied to individual use case:
 
 #### Short Term Memory 
 
+1. Context Window 
+2. Attention Mechanism 
+3. Token Management 
 
 #### Other Aspects of Memory 
 
@@ -308,8 +304,7 @@ Other aspects of LT memory not tied to individual use case:
     - In-process retrieval: Pull additional memories during reasoning process
     - Post reponse consolidation: Indentify new information for storage based on user interaction 
 
-**Short Term Memory**
-
+## Feedback Loop 
 
 
 ## 12. Security: Authentication, Authorization, Policy Enforcement, and Auditing

@@ -10,21 +10,40 @@ Maxit design has the following high level concepts.
 
 ### 1. Agents 
 
-Maxit will be exposed to the user in the form of **Agents**.  Refer image below: 
+#### Concept 
 
+In Maxit, an **Agent**  is a **LangGraph-based planner** that interprets user queries, manages memory, and delegates tasks. 
+
+The **Agent** may invoke other **Sub-Agents** (also **LangGraph-based planners**). 
+
+Maxit will eventually evolve into a Multi Agent System (MAS) - like the picture below. 
 <img src="images/agentic_layers.jpeg" alt="Image Description" width="400" height="200">
 
-- If you think about it in this frame, a role based agent (e.g. RM agent) will be at the 'Planner' layer
-- In the future Maxit can have a Multi Agent System (MAS) with more 'Agent' layer agents
+The 'Planner' (or 'Agent') layer will be role based - e.g. `RM-Agent`. 
 
-The 'Agent' layer agents can be: 
-a) Domain Based - Client, Industry, Relationship, Macroeconomy OR 
-b) Function based - e.g Annual Report Processing Agent. 
+The 'Sub-Agents' layers isn't frozen as yet - it can be configured as multiple tiers based on: 
+a) Domain - Client, Industry, Relationship, Macroeconomy OR 
+b) Function - e.g Annual Report Processing Agent. 
+c) Analytical workflows like 'peer_comparison' or 'financing_needs_detector'.
 
-For the near future the sub-agents (domain or functional) will just be internal execution helpers — no need to elevate them as "core concepts".
+#### MVP-1 Surface Area 
+
+a) Maxit will have 1 'Agent' to begin with - the `RM Agent`
+b) Analytical workflows like 'peer_comparison' will be 'Sub-agents'. Refer [Frameworks](#2-frameworks) for more on these analytical workflows
+
+Both 'Agent' and 'Sub_agent' will be implemented using LangGraph. 
+
+#### Code Construct 
+
+See [this notebook](https://github.com/2gauravc/maxit_sales_bot/blob/main/notebooks/lang-subgraph.ipynb)
+
+References: 
+- [LangGraph sub agents](https://www.youtube.com/watch?v=Z8l7C031xkM) for more
 
 
 ### 2. Frameworks
+
+#### Concept 
 Agents will own and execute **Frameworks**. A framework is a high-level intent-driven workflow or analysis strategy. 
 
 For example: 
@@ -32,6 +51,19 @@ For example:
 - Debt Analysis, Financing Opportunity
 - Composed of multiple Tasks (see below)
 - Owned by a top-level Agent (like RM Agent)
+
+#### MVP-1 Surface Area 
+
+3 frameworks. 
+
+|Sr.| Framework ID             | Task Name                          | Owned by Agent                |
+|--| ------------------------- | ---------------------------------- | ----------------------------- |
+|1.| peer_comparison           | Peer Comparison                    | RM Agent                      |
+|2.| debt_profile_analysis     | Debt Profile Analysis              | RM Agent                      |
+|3.| financing_need_assessment | Financing Needs Assessment         | RM Agent                      |
+
+#### Code Construct 
+
 
 ### 3. Tasks
 
