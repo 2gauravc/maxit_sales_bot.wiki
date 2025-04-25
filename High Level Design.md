@@ -350,29 +350,105 @@ flowchart TD
 
 ### Short Term Memory
 
-**Context Window**
+STM will need to cater to:  
 
-**Attention Mechanisms**
+1. Step being done right now 
+    E.g. for Blueprint `rev_compare_semis_v1` it will need to load revenue of entity and peers 
+    For one shot query like "Who is the CFO of Micron?" the relevant chunks from below to be loaded: 
+      - LTM : Client -> Semantic > Key people 
+      - AR 
+2. Conversation so far (summary) 
+3. Has something relevant been discussed / done before 
+
+
+**Context Window**
+Retrieval System for one shot query. 
+
+```text
+[User Query]
+→ "What was XYZ Ltd’s EBITDA margin in FY23?"
+
+     ↓
+
+[Reasoning Framework: one-shot]
+→ Detected as a factual, numeric lookup. No blueprint needed.
+
+     ↓
+
+[What data is relevant?]
+→ Entity: XYZ Ltd  
+→ Metric: EBITDA margin  
+→ Year: FY23  
+→ Namespace needed: `external/ar/company/xyz` (Annual Report)
+
+     ↓
+
+[Memory Retriever / Namespace Access]
+→ Hits LTM index for:
+   - Latest AR metadata
+   - Structured financials extracted from PDF
+   - Validates user has access to `external/ar/...`
+
+     ↓
+
+[Relevant chunks fetched from LTM]
+→ Retrieved memory object:
+```
+
+**Attention Mechanism**
+
+The attention mechanism is the internal prioritization system of the LLM.
+It tells the model:
+"Out of all these tokens in the context window…
+which ones matter more for generating the next word?"
+
+How is it done: 
+1. Injecting "Headers and Labels" - After the chunk is retrieved 
+2. Positoning: Position the most relevant information as close as possible to the user query or task prompt to ensure the LLM focuses on it during reasoning.
+  - This is done by a.) Score or tag relevance of each chunk b). Sort by score 
+3. Explicit Instruction - When the task is ambiguous, need to standardize response or offer interpretation (not just re-statement) 
+  e.g. Please compare **XYZ Ltd’s profitability** to that of its peers based on:
+- EBITDA Margin
+- Net Profit Margin
+
+4. Formatting - Like adding bullet points, section headings, callout / labels, spacing / separators
 
 **Token Management**
 
+Princple: How to fit everything that matters into a limited context window — without losing reasoning quality.
+
+|Technique | What It Does | When to Use|
+|----------|--------------|------------|
+|1. Prioritize & Truncate | Sort chunks by relevance, include top N | When you have too many memory chunks|
+|2. Summarize | Condense older or verbose content | For long past chats or multiple documents|
+|3. Stage Input | Inject memory in multiple turns (multi-step prompt) | For blueprints that work step-by-step|
+|4. Drop Irrelevant | Filter out entire memory types if not needed | E.g., don’t include call reports if task is numeric|
 
 ### Other aspects of  Memory
 
-1. Retrieval System: Bring up right memories at the right time (RAG)
+Principle: How memory evolves over time 
+
+1. Retrieval System: Bring up right memories at the right time 
+    - Namespace-based lookup (structured)
+    - Chunk scoring + sorting (STM relevance) 
+    - Blueprint-aware retrieval
+    - Key based filtering (e.g. ClientID)
 2. Memory Consolidation: What to remember long term
     - What to transfer from Episodic to Semantic or Procedural memory 
     - Importance based - Evaluate significance of new information 
     - Frequency based consolidation
-    - Explicit consolidation  
+    - Explicit consolidation  - User says "remember this"
+    - Needs a "memory consolidation buffer" — intermediate memory where candidate knowledge is logged before promotion to semantic/procedural memory
 3. Memory Consolidation; What to forget?
     - Time based decay
+    - Drop low value chat sessions " logged in but didn't do much"
+    - Have TTL with each blueprint (expires after that) 
 4. Integrate memory with agent reasoning 
     - Context Preparation: Incorporate relevant memories into context window 
     - In-process retrieval: Pull additional memories during reasoning process
     - Post reponse consolidation: Indentify new information for storage based on user interaction 
-
-Aspects of 
+      - Was a new insight surfaced. 
+      - tagging of the chat (client, blueprint etc.)
 
 
 ### Feedback Loop 
