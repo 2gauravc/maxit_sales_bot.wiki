@@ -1,12 +1,80 @@
 ## Business Scope 
 
-This will vary per MVP. 
+### Concept 
 
-For MVP-1 -> Refer [['MVP-1 Surface Area.md')]]
+Maxit will offer the full range of Corporate Banking Intelligence across Industries, Companies and geographies. 
+
+### MVP-1 Surface Area 
+
+**Industries**
+
+| Industry                       | Why It’s Included                                                   |
+|-------------------------------|----------------------------------------------------------------------|
+| Semiconductors|Rich financial disclosures, strong margin and capex patterns, active peer landscape |
+| Telecom Infrastructure / Services|High leverage, opex/capex intensity, refinancing risk, stable peer comps|
+| Shipping |Asset-heavy, cyclical earnings, useful for stress testing and debt analysis |
+| Aviation| High fixed costs, seasonal cash flows, strong signals for financing needs |
+
+**Companies** 
+
+🔹 Semiconductors
+
+| Company  | Ticker |
+| -------- | ------ |
+| Broadcom | AVGO   |
+| Micron   | MU     |
+| Nvidia   | NVDA   |
+| AMD      | AMD    |
+| Intel    | INTC   |
+
+🔹 Telecom Infrastructure / Services
+
+| Company            | Ticker   |
+| -------------------| ------------- |
+| Bharti Airtel     | BHARTIARTL.NS |
+| Reliance Jio (via RIL) | RELIANCE.NS   |
+| Verizon                | VZ            |
+| AT&T                   | T             |
+| Vodafone Group         | VOD           |
+
+🔹 Shipping
+
+| Company          | Ticker      |
+| ---------------- | ----------- |
+| Maersk           | MAERSK-B.CO |
+| Hapag-Lloyd      | HLAG.DE     |
+| NYK Line         | 9101.T      |
+| Mitsui OSK Lines | 9104.T      |
+| ZIM Integrated   | ZIM         |
+
+🔹 Aviation
+| Company            | Ticker |
+| ------------------ | ------ |
+| Delta Airlines     | DAL    |
+| United Airlines    | UAL    |
+| Lufthansa          | LHA.DE |
+| Air France–KLM     | AF.PA  |
+| Emirates (private) | N/A    |
+
+🔹 RM and Team Structure
+
+Maxit will have a fictitious team of RMs and Team Heads. 
+
+|Team Lead | TL User ID | TL Email | TL Base | RM Name | RM User ID | RM Email | RM Base | Assigned Companies|
+|----|----|---|---|---|--|--|--|--|
+|Laura Schneider | tl2001 | laura.schneider@maxit.dev | Berlin | Ankit Mehra | u1001 | ankit.mehra@maxit.dev | Munich | Broadcom (AVGO), AMD (AMD)|
+|  |  |  |  | Wei Ling | u1002 | wei.ling@maxit.dev | Shanghai | Micron (MU), Nvidia (NVDA), Intel (INTC)|
+|Rajeev Nair | tl2002 | rajeev.nair@maxit.dev | Mumbai | Sofia Martinez | u1003 | sofia.martinez@maxit.dev | Madrid | Bharti Airtel (BHARTIARTL.NS), Reliance Jio (RELIANCE.NS)|
+| |  |  |  | Tomoko Saito | u1004 | tomoko.saito@maxit.dev | Tokyo | Verizon (VZ), AT&T (T), Vodafone Group (VOD)|
+|Chen Lei | tl2003 | chen.lei@maxit.dev | Hong Kong | Fatima Al-Farsi | u1005 | fatima.alfarsi@maxit.dev | Dubai | Maersk (MAERSK-B.CO), Hapag-Lloyd (HLAG.DE)|
+| |  |  |  | Lucas Dubois | u1006 | lucas.dubois@maxit.dev | Paris | NYK Line (9101.T), Mitsui OSK Lines (9104.T), ZIM Integrated (ZIM)|
+|Amanda Blake | tl2004 | amanda.blake@maxit.dev | New York | Rakesh Sharma | u1007 | rakesh.sharma@maxit.dev | San Francisco | Delta Airlines (DAL), United Airlines (UAL)|
+ ||  |  |  | Elena Petrova | u1008 | elena.petrova@maxit.dev | Amsterdam | Lufthansa (LHA.DE), Air France–KLM (AF.PA), Emirates (private)|
+
 
 ## Capability Scope - Design of Maxit 
 
-Maxit design has the following high level concepts. 
+Maxit design has the following constructs. 
 
 ### 1. Agents 
 
@@ -64,72 +132,243 @@ For example:
 
 #### Code Construct 
 
+##### 1. Peer Comparison 
+
+```json
+{
+  "framework_id": "peer_comparison",
+  "name": "Peer Comparison",
+  "owned_by": "RM Agent",
+  "intent_triggers": ["compare with peers", "how are we doing vs competitors"],
+  "tasks": [
+    "revenue_comparison",
+    "cost_structure_comparison",
+    "profitability_comparison",
+    "leverage_comparison",
+    "peer_scoring_summary"
+  ],
+  "data_required": [
+    "external/ar/company/{ticker}",
+    "internal/c360/customer/{cust_id}",
+    "internal/insights/industry/{industry_id}"
+  ],
+  "fallback_policy": {
+    "min_peer_count": 3,
+    "on_missing_data": "skip_task"
+  }
+}
+```
+##### 2. Debt Profile Analysis 
+
+```json
+{
+  "framework_id": "debt_profile_analysis",
+  "name": "Debt Profile Analysis",
+  "owned_by": "RM Agent",
+  "intent_triggers": [
+    "analyze debt structure",
+    "debt profile",
+    "how leveraged is the company",
+    "maturity wall",
+    "debt service risk"
+  ],
+  "tasks": [
+    "debt_maturity_schedule",
+    "leverage_analysis",
+    "debt_service_coverage",
+    "refinancing_risk"
+  ],
+  "data_required": [
+    "external/ar/company/{ticker}",
+    "internal/c360/customer/{cust_id}",
+    "internal/insights/customer/{cust_id}"
+  ],
+  "fallback_policy": {
+    "min_debt_fields": 2,
+    "on_missing_data": "warn_and_continue"
+  }
+}
+
+```
+Note: Debt schedules may be partially extractable from AR. Simulated debt tables (if not modeled in MVP-1) will limit richness of this analysis.
+
+##### 3.Financing Need Assessment 
+
+```json 
+{
+  "framework_id": "financing_need_assessment",
+  "name": "Financing Needs Assessment",
+  "owned_by": "RM Agent",
+  "intent_triggers": [
+    "does this company need funding",
+    "assess financing needs",
+    "future funding requirement",
+    "cash gap",
+    "liquidity need"
+  ],
+  "tasks": [
+    "cash_flow_gap_analysis",
+    "capex_vs_funding_match",
+    "short_term_liquidity_check",
+    "historical_financing_pattern"
+  ],
+  "data_required": [
+    "external/ar/company/{ticker}",
+    "internal/c360/customer/{cust_id}",
+    "internal/insights/customer/{cust_id}"
+  ],
+  "fallback_policy": {
+    "min_years_data": 2,
+    "on_missing_data": "explain_limitation"
+  }
+}
+```
+Note: If cashflow simulation (e.g. internal/treasury/cashflow) isn’t part of MVP-1, the framework may rely heavily on narrative extraction from AR and inferred insights from internal/insights/customer.
 
 ### 3. Tasks
 
+#### Concept 
 A Framework has one or more **Tasks**. A task is a specific analytical unit inside a framework
 - Represents one check, comparison, or metric evaluation
 - E.g. Revenue Comparison, Cost Structure Comparison, Margin Benchmarking
 - Is reusable across frameworks
 - May have task-level metadata (e.g. scoring thresholds)
 
+#### MVP-1 Surface Area 
+
+14 tasks (2 reused across 2 frameworks). 
+
+Tasks: Global Task Registry for MVP-1
+
+|Sr.| Task ID                   | Task Name                          | Used In Framework(s)          |
+|--| ------------------------- | ---------------------------------- | ----------------------------- |
+|1.| revenue_comparison        | Revenue Growth Benchmarking        | Peer Comparison               |
+|2.| cost_structure_comparison | Cost Structure Analysis            | Peer Comparison               |
+|3.| profitability_comparison  | Profitability Benchmarking         | Peer Comparison               |
+|4.| leverage_analysis         | Leverage Ratio & Capital Structure | Peer Comparison, Debt Profile |
+|5.| peer_scoring_summary      | Overall Peer Scorecard             | Peer Comparison               |
+|6.| maturity_risk             | Maturity Risk Assessment           | Debt Profile                  |
+|7.| interest_burden           | Interest Coverage & Cost Analysis  | Debt Profile                  |
+|8.| debt_trend                | Debt Trend Overview                | Debt Profile, Financing Need  |
+|9.| covenant_healthcheck      | Covenant Headroom                  | Debt Profile                  |
+|10.| operating_cash_gap        | Operating Cash Flow Stress Check   | Financing Need                |
+|11.| investment_pressure       | Investment Spend vs Capacity       | Financing Need                |
+|12.| debt_service_pressure     | Debt Service Headroom              | Financing Need                |
+|13.| financing_gap_estimate    | Net Cash Flow Gap Estimation       | Financing Need                |
+|14.| financing_trigger_flag    | Potential Financing Need Flag      | Financing Need                |
+
+#### Code Construct 
+
+```revenue_comparison``` Example
+
+```python
+{
+  from typing import List, Optional, Dict
+  class Task:
+    def __init__(
+        self,
+        task_id: str,
+        name: str,
+        description: str,
+        input_types: List[str],
+        entity_scope: List[str],
+        preferred_outputs: List[str],
+        scoring_threshold: Optional[float] = None,
+        blueprint_candidates: Optional[List[str]] = None,
+        fallback_guidance: Optional[str] = None
+    ):
+        self.task_id = task_id
+        self.name = name
+        self.description = description
+        self.input_types = input_types              # e.g. ["internal/c360", "external/ar"]
+        self.entity_scope = entity_scope            # e.g. ["customer", "peers"]
+        self.preferred_outputs = preferred_outputs  # e.g. ["insight", "chart"]
+        self.scoring_threshold = scoring_threshold
+        self.blueprint_candidates = blueprint_candidates or []
+        self.fallback_guidance = fallback_guidance
+}
+```
+
 ### 4. Blueprints 
-4. A Task may have one or more **Blueprints**. Blueprint is the execution logic for a task. 
+
+#### Concept 
+A Task may have one or more Blueprints. Blueprint is the execution logic for a task. 
 - Blueprint defines the Input->Processing->Output
 - Execution steps (with details)
 - There can be multiple blueprints for a given Task (e.g. by Industry or even by user)
 - Blueprints are pluggable, versioned, testable
-For Example: 
-```plaintext
-RM Agent 
-    ↳ Framework: "Peer Comparison"
-        ↳ Task: "Revenue Comparison"
-              ↳ Blueprint: "rev_compare_saas_v1"
-              ↳ Blueprint: "rev_compare_mfg_v2"
-        ↳ Task: "Cost Structure Comparison"
-              ↳ Blueprint: "costs_mfg_v1"
 
-    ↳ Framework: "Debt Profile Analysis"
-        ↳ Task: "Leverage Check"
-              ↳ Blueprint: "debt_to_ebitda_check_v1"
-              ↳ Blueprint: "debt_to_equity_check_v1"
-        ↳ Task: "Maturity Risk"
-              ↳ Blueprint: "bond_maturity_analysis_v1"
-```
+#### MVP-1 Surface Area 
+28 Blueprints acrosss the 14 tasks. 
 
-### 5. Data  
-Blueprints will need **Data** as input in order to process and generate an output. The data dependency is defined in the Task first:     
-a) Tasks declare the data requirements — so the system can validate, orchestrate, and explain before execution    
-b) e.g Tasks say: “To do revenue comparison, I need ARs + C360”.   
-c) Blueprints say: “Given these ARs and C360, here’s the prompt/model logic to run”    
-d) Task responsibility (declarative)  
-  - Says: “I need Annual Reports for the
-        customer and peers”
-  - At most, it will specify:   
-    - Data type (e.g. ARs, C360, transactions)   
-    - Entities (customer, peer group)   
-    - Optional filters (e.g. last 2 years)  
-  - Task will not specify:   
-    - Exact companies (Broadcom, Micron)   
-    - Exact years (2024, 2025)
+|Sr.| Task ID                   | Blueprint ID                         | Industry               |
+|---| ------------------------- | ------------------------------------ | ---------------------- |
+|1.| revenue_comparison        | revenue_comparison_generic_v1        | All                    |
+|2.| revenue_comparison        | rev_compare_semis_v1                 | Semiconductors         |
+|3.| cost_structure_comparison | cost_structure_comparison_generic_v1 | All                    |
+|4.| cost_structure_comparison | cost_struct_telco_v1                 | Telecom Infrastructure |
+|5.| profitability_comparison  | profitability_comparison_generic_v1  | All                    |
+|6.| profitability_comparison  | profit_benchmark_aviation_v1         | Aviation               |
+|7.| leverage_analysis         | leverage_analysis_generic_v1         | All                    |
+|8.| leverage_analysis         | leverage_analysis_transport_v1       | Shipping, Aviation     |
+|9.| peer_scoring_summary      | peer_scoring_summary_generic_v1      | All                    |
+|10.| peer_scoring_summary     | peer_score_rule_v1                   | All                    |
+|11.| maturity_risk             | maturity_risk_generic_v1             | All                    |
+|12.| maturity_risk             | maturity_risk_shipping_v1            | Shipping               |
+|13.| interest_burden           | interest_burden_generic_v1           | All                    |
+|14.| interest_burden           | interest_coverage_calc_v1            | Telecom                |
+|15.| debt_trend                | debt_trend_generic_v1                | All                    |
+|16.| debt_trend                | debt_trend_chart_v1                  | All                    |
+|17.| covenant_healthcheck      | covenant_healthcheck_generic_v1      | All                    |
+|18.| covenant_healthcheck      | covenant_ratio_check_v1              | Semiconductors         |
+|19.| operating_cash_gap        | operating_cash_gap_generic_v1        | All                    |
+|20.| operating_cash_gap        | inventory_op_cash_calc_v1            | Semiconductors         |
+|21.| investment_pressure       | investment_pressure_generic_v1       | All                    |
+|22.| investment_pressure       | investment_surge_detector_v1         | Aviation               |
+|23.| debt_service_pressure     | debt_service_pressure_generic_v1     | All                    |
+|24.| debt_service_pressure     | principal_due_llm_v1                 | Shipping               |
+|25.| financing_gap_estimate    | financing_gap_estimate_generic_v1    | All                    |
+|26.| financing_gap_estimate    | cashflow_gap_chart_v1                | All                    |
+|27.| financing_trigger_flag    | financing_trigger_flag_generic_v1    | All                    |
+|28.| financing_trigger_flag    | trigger_scorecard_semis_v1           | Semiconductors         |
 
-e) Declarative Example for Task "revenue comparison"   
-```json
+#### Code Construct 
+
+```rev_compare_saas_v1``` Example
+
+```python
 {
-  "task_id": "revenue_comparison",
-  "required_data": [
-    "internal/c360/customer/{id}",
-    "external/ar/company/{id}",
-    "external/ar/company/{peer_ids}"
-  ]
+
+  from typing import List, Dict, Union, Optional
+
+class Blueprint:
+    def __init__(
+        self,
+        blueprint_id: str,
+        task_id: str,
+        industry_scope: Optional[List[str]],
+        input_schema: List[str],
+        processing_pipeline: List[Dict[str, Union[str, Dict]]],
+        output_schema: List[str],
+        execution_mode: str,  # e.g. "LLM", "Python", "Hybrid", "Rule"
+        confidence_threshold: Optional[float] = None,
+        fallback_policy: Optional[Dict] = None,
+        audit_tags: Optional[List[str]] = None
+    ):
+        self.blueprint_id = blueprint_id
+        self.task_id = task_id
+        self.industry_scope = industry_scope or []
+        self.input_schema = input_schema
+        self.processing_pipeline = processing_pipeline  # see below for example
+        self.output_schema = output_schema
+        self.execution_mode = execution_mode
+        self.confidence_threshold = confidence_threshold
+        self.fallback_policy = fallback_policy
+        self.audit_tags = audit_tags or []
+
 }
+
 ```
-f) Blueprint responsibility (procedural)
-  Given:Customer ID (e.g. ABC), Peer group metadata determine:
-  - Peer list (via metadata lookup)
-  - Resolves available ARs
-  - Picks best ones based on: Recency Completeness, Licensing
-  - May even fallback or skip peers based on policy (e.g. Peer X's AR exists, but RM A cannot use it, OR Task requires summarization that the content license does not permit)
 
 Procedural example for Blueprint: 
 
@@ -167,9 +406,153 @@ Procedural example for Blueprint:
   }
 }
 ```
+
+### 5. Data  
+
+#### Concept 
+
+Blueprints will need Data as input in order to process and generate an output. 
+
+Data dependency is a shared responsibility between Task and BLueprint. The data dependency is defined in the Task first:     
+
+a) Tasks declare the data requirements — so the system can validate, orchestrate, and explain before execution    
+b) e.g Tasks say:
+    - "To do revenue comparison, I need ARs + C360"   
+c) Blueprints say: 
+    - "For this particular run, I need these particular ARs and C360 rows" 
+    - "Given these ARs and C360, here’s the prompt/model logic to run"    
+d) Task responsibility (declarative)  
+  - Says: “I need Annual Reports for the
+        customer and peers”
+  - At most, it will specify:   
+    - Data type (e.g. ARs, C360, transactions)   
+    - Entities (customer, peer group)   
+    - Optional filters (e.g. last 2 years)  
+  - Task will not specify:   
+    - Exact companies (Broadcom, Micron)   
+    - Exact years (2024, 2025)
+
+e) Declarative Example for Task "revenue comparison"   
+```json
+{
+  "task_id": "revenue_comparison",
+  "required_data": [
+    "internal/c360/customer/{id}",
+    "external/ar/company/{id}",
+    "external/ar/company/{peer_ids}"
+  ]
+}
+```
+f) Blueprint responsibility (procedural)
+  Given:Customer ID (e.g. ABC), Peer group metadata determine:
+  - Peer list (via metadata lookup)
+  - Resolves available ARs
+  - Picks best ones based on: Recency Completeness, Licensing
+  - May even fallback or skip peers based on policy (e.g. Peer X's AR exists, but RM A cannot use it, OR Task requires summarization that the content license does not permit)
+
+
+#### MVP-1 Surface Area 
+
+6 data sources.
+
+|Sr.| Source Type        | Frequency | Format          | Use Cases                                      |
+|---| ------------------ | --------- | --------------- | ---------------------------------------------- |
+|1.| ARs (EDGAR)        | Annual    | PDF / JSON      | Peer/debt benchmarking                         |
+|2.| Internal C360      | Quarterly | JSON / CSV      | Customer baseline                              |
+|3.| News Headlines | Daily     | Title + Summary | Triggers, sentiment, risk/opportunity insights |
+|4.| Stock Prices  | Daily     | Ticker + Values | Volatility detection, peer ranking             |
+|5.| Simulated Txns | Weekly    | JSON / CSV      | WC stress, cash flow, internal behavior trends |
+|6.| Call report | Adhoc     | text (via chat)      | Financing Need |
+
+#### Code Construct 
+
+Data will have the following code constructs: 
+
+1. Data Sources: e.g. External source S&P 
+2. Data Ingestor - Fetches raw data from source 
+3. Extraction Template - Defines an extraction schema from a source (e.g. Extraction tempalte for Annual Report)
+4. Template Runner - Processes raw data to populate the Extraction Template (e.g. Popualte Hedging Notional Field from Annual Report) 
+5. Structured Document - The final structured output — a clean, consistent, machine-usable document based on the template (e.g., a JSON object with all extracted fields neatly populated)
+
+##### Data Sources Code Construct
+
+```python
+class DataSource:
+    def __init__(self, source_id: str, source_type: str, frequency: str, format: str, use_cases: list):
+        self.source_id = source_id  # e.g., "external/ar"
+        self.source_type = source_type  # e.g., "Annual Reports"
+        self.frequency = frequency  # e.g., "Annual"
+        self.format = format  # e.g., "PDF"
+        self.use_cases = use_cases  # e.g., ["peer_benchmarking", "debt_analysis"]
+```
+
+##### Data Ingestor Code Construct
+
+```python
+class DataIngestor:
+    def __init__(self, source: DataSource):
+        self.source = source
+
+    def fetch(self, entity_id: str, date_range: str) -> str:
+        # Downloads raw file or pulls API data
+        return "/tmp/ar_AVGO_2024.pdf"
+```
+
+##### ExtractionTemplate Code Construct 
+
+```python
+class ExtractionTemplate:
+    def __init__(self, template_id: str, name: str, fields_to_extract: list, applicable_source: str, industry_scope: list = None):
+        self.template_id = template_id
+        self.name = name
+        self.fields_to_extract = fields_to_extract  # e.g., ["total_revenue", "debt_to_equity"]
+        self.applicable_source = applicable_source  # e.g., "external/ar"
+        self.industry_scope = industry_scope or []
+```
+
+##### TemplateRunner Code Construct 
+
+```python
+class TemplateRunner:
+    def __init__(self, template: ExtractionTemplate):
+        self.template = template
+
+    def run(self, file_path: str) -> dict:
+        # Load raw file
+        parsed_doc = extract_sections(file_path, sections=["MD&A", "Financials"])
+        results = {}
+        for field in self.template.fields_to_extract:
+            results[field] = llm_extract_field(parsed_doc, field)
+        return results
+```
+
+##### StructuredDocument Code Construct
+
+```python
+class StructuredDocument:
+    def __init__(
+        self,
+        entity_id: str,
+        source: str,
+        year: int,
+        template_id: str,
+        extracted_fields: dict,
+        namespace: str
+    ):
+        self.entity_id = entity_id
+        self.source = source  # Original file source or reference
+        self.year = year
+        self.template_id = template_id
+        self.extracted_fields = extracted_fields
+        self.namespace = namespace  # NEW: Used for storage, retrieval, access
+```
+
+
 ### 6. Namespaces 
 
-a) Data will live in **Namespaces** 
+#### Concept 
+
+Data will live in Namespaces.
 
 Data namespaces are structured labels that define the logical boundaries, access rules, and retrieval scope for different types of data used by agents, tasks, and blueprints.
 
@@ -178,8 +561,6 @@ Each namespace is:
 -Agents can have:
   -Read access to other domains
   -Write/update authority for their own namespace(s)
-
-- Top-Level Namespace: by Source (external/internal)
 
 Examples of namespaces:
 | Namespace	| Description |
@@ -196,6 +577,40 @@ Examples of namespaces:
 Notes: 
 - internal/ and external/ namespaces are kept separate due to separate authorization rules 
 - If internal/ and external/ data is combined to generate insights, the combined results will be stored in the internal/ namespace
+
+
+#### MVP-1 Surface Area 
+
+11 namespaces. 
+
+|Sr.| Namespace | Description                                                  |Agent Mapping|
+|---| ----------| ------------------------------------------------------------ |-------------|
+|1. | external/ar/company/{ticker}    | Annual Reports from EDGAR(public)       |RM Agent (or its sub-agent)|
+|2. | external/news/company/{ticker}  | News headlines or snippets from public sources|RM Agent (or its sub-agent)|
+|3. |external/market/company/{ticker}| Stock price & valuation snapshots (free APIs or static data) |RM Agent (or its sub-agent)|
+|4. |internal/c360/customer/{cust_id}| Structured internal customer profile (C360 data)|RM Agent (or its sub-agent)|
+|5. |internal/txn/customer/{cust_id} | Simulated transaction or usage data|RM Agent (or its sub-agent)|
+|6. |internal/insights/              | Root for all system-generated insights|NA|
+|7. |internal/insights/customer/{cust_id}| Insights generated for a specific customer|RM Agent (or its sub-agent)|
+|8. |internal/insights/industry/{industry_id} | Aggregated insights generated for an industry or peer group|Industry Agent (or its sub-agent)|
+|9.| internal/users/{rm_id}/ | Personal workspace for RMs — drafts, saved views, scratchpad |User Context Agent or its sub-agent|
+|10.| internal/callreport/customer/{cust_id}|	Unstructured call notes or RM-client interactions| RM Agent (or its sub-agent)|
+|11.| internal/users/{user_id}/sessions/{session_id}|Raw chat, auto tag with metadata|User Context Agent or its sub-agent|
+
+#### Code Construct 
+
+```python
+class Namespace:
+    def __init__(self, path: str, owner_agent: str, license_terms: dict, display_rules: dict):
+        self.path = path  # e.g. internal/insights/customer/ABC
+        self.owner_agent = owner_agent
+        self.license_terms = license_terms
+        self.display_rules = display_rules
+
+    def is_accessible(self, role: str) -> bool:
+        ...
+```
+
 
 ### 7. Router [NOT NEEDED]
 

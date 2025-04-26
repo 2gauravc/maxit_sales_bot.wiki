@@ -5,8 +5,9 @@
 
 |Component| Dev| Prod|Remarks|
 |---------|----|---|---------|
-|ChatUI|OpenwebUI|OpenWebUI|Cognito support (PROD) TBC|
-|Orchestrator / Agent Host|LangGraph|LangGraph|State, Graph, Nodes, Edges, Chains as per MRF| 
+|[ChatUI](#chat-ui)|OpenwebUI|OpenWebUI|Cognito support (PROD) TBC|
+|[Orchestrator Agent](#orchestrator-agent|LangGraph|LangGraph|State, Graph, Nodes, Edges, Chains as per MRF| 
+|[Framework Execution Grap](#orchestrator-agent|LangGraph|LangGraph|State, Graph, Nodes, Edges, Chains as per MRF| 
 |Vector Store|FAISS|OpenSearch|Needed only if using RAG / embeddings|
 |Document Store|MongoDB Local|AWS DocumentDB|	For storing structured + unstructured documents like Client Intelligence LTM|
 |Relational DB|Postgres - Local|RDS - Postgres|For episodic memory, user state, audit logs|
@@ -17,6 +18,20 @@
 |[LLM Provider](#llm-strategy-for-maxit)|Groq (Local)| Bedrock| See naunces below|
 |Outcome Validation|Opik (Comet)| SageMaker Experiments (for tracking outputs, prompts, model versions), CloudWatch Logs (for storing and monitoring responses), and Amazon A2I (for optional human feedback)|TBC|
 
+#### Chat UI 
+
+- Use OpenWebUI frontend as-is
+- Use Postgres (local) for DEV and AWS RDS Postgres for PROD
+- Set DATABASE_URL as the environment variable for OpenWebUI's DB connection
+- Add LangGraph Graph Endpoint as a custom OpenAI-compatible model in OpenWebUI Settings
+- Cognito (TBC) 
+
+#### Orchestrator Agent
+
+The main graph only handles high-level routing: one-shot vs analytical, framework selection, etc.
+
+State - 
+Graph - Nodes, Edges, Chains as per MRF
 
 #### LLM Strategy for Maxit 
 
@@ -99,279 +114,6 @@ class ModelSelector:
 |Agent- Long Term Memory|Mongo Local|AWS DocumentDB||
 |Agent - Short Term Memory| ||
 
-
-#### Agent Construct
-
-```python
-class RMAgent:
-    def __init__(self, user_id, user_role):
-        self.user_id = user_id
-        self.role = "Relationship Manager"
-        self.framework_registry = load_frameworks()
-        self.task_router = TaskRouter()
-        self.context = ConversationContext(user_id)
-        self.action_dispatcher = ActionDispatcher()
-    
-    def handle_query(self, user_query):
-        intent = self.detect_intent(user_query)
-        framework = self.select_framework(intent)
-        task_plan = self.task_router.route(framework, user_query)
-        result = self.execute(task_plan)
-        return result
-```
-</a>
-
-#### Framework Construct
-
-##### 1. Peer Comparison 
-
-```json
-{
-  "framework_id": "peer_comparison",
-  "name": "Peer Comparison",
-  "owned_by": "RM Agent",
-  "intent_triggers": ["compare with peers", "how are we doing vs competitors"],
-  "tasks": [
-    "revenue_comparison",
-    "cost_structure_comparison",
-    "profitability_comparison",
-    "leverage_comparison",
-    "peer_scoring_summary"
-  ],
-  "data_required": [
-    "external/ar/company/{ticker}",
-    "internal/c360/customer/{cust_id}",
-    "internal/insights/industry/{industry_id}"
-  ],
-  "fallback_policy": {
-    "min_peer_count": 3,
-    "on_missing_data": "skip_task"
-  }
-}
-```
-##### 2. Debt Profile Analysis 
-
-```json
-{
-  "framework_id": "debt_profile_analysis",
-  "name": "Debt Profile Analysis",
-  "owned_by": "RM Agent",
-  "intent_triggers": [
-    "analyze debt structure",
-    "debt profile",
-    "how leveraged is the company",
-    "maturity wall",
-    "debt service risk"
-  ],
-  "tasks": [
-    "debt_maturity_schedule",
-    "leverage_analysis",
-    "debt_service_coverage",
-    "refinancing_risk"
-  ],
-  "data_required": [
-    "external/ar/company/{ticker}",
-    "internal/c360/customer/{cust_id}",
-    "internal/insights/customer/{cust_id}"
-  ],
-  "fallback_policy": {
-    "min_debt_fields": 2,
-    "on_missing_data": "warn_and_continue"
-  }
-}
-
-```
-Note: Debt schedules may be partially extractable from AR. Simulated debt tables (if not modeled in MVP-1) will limit richness of this analysis.
-
-##### 3.Financing Need Assessment 
-
-```json 
-{
-  "framework_id": "financing_need_assessment",
-  "name": "Financing Needs Assessment",
-  "owned_by": "RM Agent",
-  "intent_triggers": [
-    "does this company need funding",
-    "assess financing needs",
-    "future funding requirement",
-    "cash gap",
-    "liquidity need"
-  ],
-  "tasks": [
-    "cash_flow_gap_analysis",
-    "capex_vs_funding_match",
-    "short_term_liquidity_check",
-    "historical_financing_pattern"
-  ],
-  "data_required": [
-    "external/ar/company/{ticker}",
-    "internal/c360/customer/{cust_id}",
-    "internal/insights/customer/{cust_id}"
-  ],
-  "fallback_policy": {
-    "min_years_data": 2,
-    "on_missing_data": "explain_limitation"
-  }
-}
-```
-Note: If cashflow simulation (e.g. internal/treasury/cashflow) isn’t part of MVP-1, the framework may rely heavily on narrative extraction from AR and inferred insights from internal/insights/customer.
-
-#### Task Construct
-
-```revenue_comparison``` Example
-
-```python
-{
-  from typing import List, Optional, Dict
-  class Task:
-    def __init__(
-        self,
-        task_id: str,
-        name: str,
-        description: str,
-        input_types: List[str],
-        entity_scope: List[str],
-        preferred_outputs: List[str],
-        scoring_threshold: Optional[float] = None,
-        blueprint_candidates: Optional[List[str]] = None,
-        fallback_guidance: Optional[str] = None
-    ):
-        self.task_id = task_id
-        self.name = name
-        self.description = description
-        self.input_types = input_types              # e.g. ["internal/c360", "external/ar"]
-        self.entity_scope = entity_scope            # e.g. ["customer", "peers"]
-        self.preferred_outputs = preferred_outputs  # e.g. ["insight", "chart"]
-        self.scoring_threshold = scoring_threshold
-        self.blueprint_candidates = blueprint_candidates or []
-        self.fallback_guidance = fallback_guidance
-}
-```
-
-#### Blueprint Construct
-
-```rev_compare_saas_v1``` Example
-
-```python
-{
-
-  from typing import List, Dict, Union, Optional
-
-class Blueprint:
-    def __init__(
-        self,
-        blueprint_id: str,
-        task_id: str,
-        industry_scope: Optional[List[str]],
-        input_schema: List[str],
-        processing_pipeline: List[Dict[str, Union[str, Dict]]],
-        output_schema: List[str],
-        execution_mode: str,  # e.g. "LLM", "Python", "Hybrid", "Rule"
-        confidence_threshold: Optional[float] = None,
-        fallback_policy: Optional[Dict] = None,
-        audit_tags: Optional[List[str]] = None
-    ):
-        self.blueprint_id = blueprint_id
-        self.task_id = task_id
-        self.industry_scope = industry_scope or []
-        self.input_schema = input_schema
-        self.processing_pipeline = processing_pipeline  # see below for example
-        self.output_schema = output_schema
-        self.execution_mode = execution_mode
-        self.confidence_threshold = confidence_threshold
-        self.fallback_policy = fallback_policy
-        self.audit_tags = audit_tags or []
-
-}
-
-```
-
-#### Data Sourcing Construct 
-
-```python
-class DataSource:
-    def __init__(self, source_id: str, source_type: str, frequency: str, format: str, use_cases: list):
-        self.source_id = source_id  # e.g., "external/ar"
-        self.source_type = source_type  # e.g., "Annual Reports"
-        self.frequency = frequency  # e.g., "Annual"
-        self.format = format  # e.g., "PDF"
-        self.use_cases = use_cases  # e.g., ["peer_benchmarking", "debt_analysis"]
-```
-
-#### Data Ingestor Construct
-
-```python
-class DataIngestor:
-    def __init__(self, source: DataSource):
-        self.source = source
-
-    def fetch(self, entity_id: str, date_range: str) -> str:
-        # Downloads raw file or pulls API data
-        return "/tmp/ar_AVGO_2024.pdf"
-```
-
-#### ExtractionTemplate Construct 
-
-```python
-class ExtractionTemplate:
-    def __init__(self, template_id: str, name: str, fields_to_extract: list, applicable_source: str, industry_scope: list = None):
-        self.template_id = template_id
-        self.name = name
-        self.fields_to_extract = fields_to_extract  # e.g., ["total_revenue", "debt_to_equity"]
-        self.applicable_source = applicable_source  # e.g., "external/ar"
-        self.industry_scope = industry_scope or []
-```
-
-#### TemplateRunner Construct 
-
-```python
-class TemplateRunner:
-    def __init__(self, template: ExtractionTemplate):
-        self.template = template
-
-    def run(self, file_path: str) -> dict:
-        # Load raw file
-        parsed_doc = extract_sections(file_path, sections=["MD&A", "Financials"])
-        results = {}
-        for field in self.template.fields_to_extract:
-            results[field] = llm_extract_field(parsed_doc, field)
-        return results
-```
-
-#### StructuredDocument Construct
-
-```python
-class StructuredDocument:
-    def __init__(
-        self,
-        entity_id: str,
-        source: str,
-        year: int,
-        template_id: str,
-        extracted_fields: dict,
-        namespace: str
-    ):
-        self.entity_id = entity_id
-        self.source = source  # Original file source or reference
-        self.year = year
-        self.template_id = template_id
-        self.extracted_fields = extracted_fields
-        self.namespace = namespace  # NEW: Used for storage, retrieval, access
-```
-
-#### Namespace Construct 
-
-```python
-class Namespace:
-    def __init__(self, path: str, owner_agent: str, license_terms: dict, display_rules: dict):
-        self.path = path  # e.g. internal/insights/customer/ABC
-        self.owner_agent = owner_agent
-        self.license_terms = license_terms
-        self.display_rules = display_rules
-
-    def is_accessible(self, role: str) -> bool:
-        ...
-```
 
 #### Shared Service Directory Structure and Construct 
 

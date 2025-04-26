@@ -1,70 +1,3 @@
-## MVP-1 Surface Area:
-The initial capability layer Maxit exposes to RMs. 
-
-## Business Scope
-
-**Industries**
-
-| Industry                       | Why It’s Included                                                   |
-|-------------------------------|----------------------------------------------------------------------|
-| Semiconductors|Rich financial disclosures, strong margin and capex patterns, active peer landscape |
-| Telecom Infrastructure / Services|High leverage, opex/capex intensity, refinancing risk, stable peer comps|
-| Shipping |Asset-heavy, cyclical earnings, useful for stress testing and debt analysis |
-| Aviation| High fixed costs, seasonal cash flows, strong signals for financing needs |
-
-**Companies** 
-
-🔹 Semiconductors
-
-| Company  | Ticker |
-| -------- | ------ |
-| Broadcom | AVGO   |
-| Micron   | MU     |
-| Nvidia   | NVDA   |
-| AMD      | AMD    |
-| Intel    | INTC   |
-
-🔹 Telecom Infrastructure / Services
-
-| Company            | Ticker   |
-| -------------------| ------------- |
-| Bharti Airtel     | BHARTIARTL.NS |
-| Reliance Jio (via RIL) | RELIANCE.NS   |
-| Verizon                | VZ            |
-| AT&T                   | T             |
-| Vodafone Group         | VOD           |
-
-🔹 Shipping
-
-| Company          | Ticker      |
-| ---------------- | ----------- |
-| Maersk           | MAERSK-B.CO |
-| Hapag-Lloyd      | HLAG.DE     |
-| NYK Line         | 9101.T      |
-| Mitsui OSK Lines | 9104.T      |
-| ZIM Integrated   | ZIM         |
-
-🔹 Aviation
-| Company            | Ticker |
-| ------------------ | ------ |
-| Delta Airlines     | DAL    |
-| United Airlines    | UAL    |
-| Lufthansa          | LHA.DE |
-| Air France–KLM     | AF.PA  |
-| Emirates (private) | N/A    |
-
-🔹 RM and Team Structure
-
-|Team Lead | TL User ID | TL Email | TL Base | RM Name | RM User ID | RM Email | RM Base | Assigned Companies|
-|----|----|---|---|---|--|--|--|--|
-|Laura Schneider | tl2001 | laura.schneider@maxit.dev | Berlin | Ankit Mehra | u1001 | ankit.mehra@maxit.dev | Munich | Broadcom (AVGO), AMD (AMD)|
-|  |  |  |  | Wei Ling | u1002 | wei.ling@maxit.dev | Shanghai | Micron (MU), Nvidia (NVDA), Intel (INTC)|
-|Rajeev Nair | tl2002 | rajeev.nair@maxit.dev | Mumbai | Sofia Martinez | u1003 | sofia.martinez@maxit.dev | Madrid | Bharti Airtel (BHARTIARTL.NS), Reliance Jio (RELIANCE.NS)|
-| |  |  |  | Tomoko Saito | u1004 | tomoko.saito@maxit.dev | Tokyo | Verizon (VZ), AT&T (T), Vodafone Group (VOD)|
-|Chen Lei | tl2003 | chen.lei@maxit.dev | Hong Kong | Fatima Al-Farsi | u1005 | fatima.alfarsi@maxit.dev | Dubai | Maersk (MAERSK-B.CO), Hapag-Lloyd (HLAG.DE)|
-| |  |  |  | Lucas Dubois | u1006 | lucas.dubois@maxit.dev | Paris | NYK Line (9101.T), Mitsui OSK Lines (9104.T), ZIM Integrated (ZIM)|
-|Amanda Blake | tl2004 | amanda.blake@maxit.dev | New York | Rakesh Sharma | u1007 | rakesh.sharma@maxit.dev | San Francisco | Delta Airlines (DAL), United Airlines (UAL)|
- ||  |  |  | Elena Petrova | u1008 | elena.petrova@maxit.dev | Amsterdam | Lufthansa (LHA.DE), Air France–KLM (AF.PA), Emirates (private)|
 
 ## Capability Scope
 
@@ -77,98 +10,23 @@ The initial capability layer Maxit exposes to RMs.
 -- removed 
 
 ### 3. Tasks
-14 tasks (2 reused across 2 frameworks). 
 
-Tasks: Global Task Registry for MVP-1
+--removed 
 
-|Sr.| Task ID                   | Task Name                          | Used In Framework(s)          |
-|--| ------------------------- | ---------------------------------- | ----------------------------- |
-|1.| revenue_comparison        | Revenue Growth Benchmarking        | Peer Comparison               |
-|2.| cost_structure_comparison | Cost Structure Analysis            | Peer Comparison               |
-|3.| profitability_comparison  | Profitability Benchmarking         | Peer Comparison               |
-|4.| leverage_analysis         | Leverage Ratio & Capital Structure | Peer Comparison, Debt Profile |
-|5.| peer_scoring_summary      | Overall Peer Scorecard             | Peer Comparison               |
-|6.| maturity_risk             | Maturity Risk Assessment           | Debt Profile                  |
-|7.| interest_burden           | Interest Coverage & Cost Analysis  | Debt Profile                  |
-|8.| debt_trend                | Debt Trend Overview                | Debt Profile, Financing Need  |
-|9.| covenant_healthcheck      | Covenant Headroom                  | Debt Profile                  |
-|10.| operating_cash_gap        | Operating Cash Flow Stress Check   | Financing Need                |
-|11.| investment_pressure       | Investment Spend vs Capacity       | Financing Need                |
-|12.| debt_service_pressure     | Debt Service Headroom              | Financing Need                |
-|13.| financing_gap_estimate    | Net Cash Flow Gap Estimation       | Financing Need                |
-|14.| financing_trigger_flag    | Potential Financing Need Flag      | Financing Need                |
 
 ### 4. Blueprints 
 
-28 Blueprints acrosss the 14 tasks. 
+--removed 
 
-|Sr.| Task ID                   | Blueprint ID                         | Industry               |
-|---| ------------------------- | ------------------------------------ | ---------------------- |
-|1.| revenue_comparison        | revenue_comparison_generic_v1        | All                    |
-|2.| revenue_comparison        | rev_compare_semis_v1                 | Semiconductors         |
-|3.| cost_structure_comparison | cost_structure_comparison_generic_v1 | All                    |
-|4.| cost_structure_comparison | cost_struct_telco_v1                 | Telecom Infrastructure |
-|5.| profitability_comparison  | profitability_comparison_generic_v1  | All                    |
-|6.| profitability_comparison  | profit_benchmark_aviation_v1         | Aviation               |
-|7.| leverage_analysis         | leverage_analysis_generic_v1         | All                    |
-|8.| leverage_analysis         | leverage_analysis_transport_v1       | Shipping, Aviation     |
-|9.| peer_scoring_summary      | peer_scoring_summary_generic_v1      | All                    |
-|10.| peer_scoring_summary     | peer_score_rule_v1                   | All                    |
-|11.| maturity_risk             | maturity_risk_generic_v1             | All                    |
-|12.| maturity_risk             | maturity_risk_shipping_v1            | Shipping               |
-|13.| interest_burden           | interest_burden_generic_v1           | All                    |
-|14.| interest_burden           | interest_coverage_calc_v1            | Telecom                |
-|15.| debt_trend                | debt_trend_generic_v1                | All                    |
-|16.| debt_trend                | debt_trend_chart_v1                  | All                    |
-|17.| covenant_healthcheck      | covenant_healthcheck_generic_v1      | All                    |
-|18.| covenant_healthcheck      | covenant_ratio_check_v1              | Semiconductors         |
-|19.| operating_cash_gap        | operating_cash_gap_generic_v1        | All                    |
-|20.| operating_cash_gap        | inventory_op_cash_calc_v1            | Semiconductors         |
-|21.| investment_pressure       | investment_pressure_generic_v1       | All                    |
-|22.| investment_pressure       | investment_surge_detector_v1         | Aviation               |
-|23.| debt_service_pressure     | debt_service_pressure_generic_v1     | All                    |
-|24.| debt_service_pressure     | principal_due_llm_v1                 | Shipping               |
-|25.| financing_gap_estimate    | financing_gap_estimate_generic_v1    | All                    |
-|26.| financing_gap_estimate    | cashflow_gap_chart_v1                | All                    |
-|27.| financing_trigger_flag    | financing_trigger_flag_generic_v1    | All                    |
-|28.| financing_trigger_flag    | trigger_scorecard_semis_v1           | Semiconductors         |
 
 ### 5. Data  
-6 data sources. 
 
-|Sr.| Source Type        | Frequency | Format          | Use Cases                                      |
-|---| ------------------ | --------- | --------------- | ---------------------------------------------- |
-|1.| ARs (EDGAR)        | Annual    | PDF / JSON      | Peer/debt benchmarking                         |
-|2.| Internal C360      | Quarterly | JSON / CSV      | Customer baseline                              |
-|3.| News Headlines | Daily     | Title + Summary | Triggers, sentiment, risk/opportunity insights |
-|4.| Stock Prices  | Daily     | Ticker + Values | Volatility detection, peer ranking             |
-|5.| Simulated Txns | Weekly    | JSON / CSV      | WC stress, cash flow, internal behavior trends |
-|6.| Call report | Adhoc     | text (via chat)      | Financing Need |
-
+-- removed 
 
 ### 6. Namespaces 
 
-11 namespaces. 
+--removed. 
 
-Each namespace is:
--Associated with a domain-specialist agent
--Agents can have:
-  -Read access to other domains
-  -Write/update authority for their own namespace(s)
-
-|Sr.| Namespace | Description                                                  |Agent Mapping|
-|---| ----------| ------------------------------------------------------------ |-------------|
-|1. | external/ar/company/{ticker}    | Annual Reports from EDGAR(public)       |RM Agent (or its sub-agent)|
-|2. | external/news/company/{ticker}  | News headlines or snippets from public sources|RM Agent (or its sub-agent)|
-|3. |external/market/company/{ticker}| Stock price & valuation snapshots (free APIs or static data) |RM Agent (or its sub-agent)|
-|4. |internal/c360/customer/{cust_id}| Structured internal customer profile (C360 data)|RM Agent (or its sub-agent)|
-|5. |internal/txn/customer/{cust_id} | Simulated transaction or usage data|RM Agent (or its sub-agent)|
-|6. |internal/insights/              | Root for all system-generated insights|NA|
-|7. |internal/insights/customer/{cust_id}| Insights generated for a specific customer|RM Agent (or its sub-agent)|
-|8. |internal/insights/industry/{industry_id} | Aggregated insights generated for an industry or peer group|Industry Agent (or its sub-agent)|
-|9.| internal/users/{rm_id}/ | Personal workspace for RMs — drafts, saved views, scratchpad |User Context Agent or its sub-agent|
-|10.| internal/callreport/customer/{cust_id}|	Unstructured call notes or RM-client interactions| RM Agent (or its sub-agent)|
-|11.| internal/users/{user_id}/sessions/{session_id}|Raw chat, auto tag with metadata|User Context Agent or its sub-agent|
 
 ### 7. Router [NOT NEEDED - MRF will do this]
 
