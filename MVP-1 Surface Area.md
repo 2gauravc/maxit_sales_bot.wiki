@@ -150,6 +150,10 @@ Other aspects of LT memory not tied to individual use case:
 2. Attention Mechanism 
 3. Token Management 
 
+Needs the following components: 
+1. Context Formatter 
+2. Memory Consoldiation buffer - Store stuff before consolidating into LTM 
+
 #### Other Aspects of Memory 
 
 1. Retrieval System

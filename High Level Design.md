@@ -120,6 +120,23 @@ For example:
 - Composed of multiple Tasks (see below)
 - Owned by a top-level Agent (like RM Agent)
 
+Estimate a total of ~100 frameworks for a typical CIB. 
+
+## 🧠 CIB Framework Universe Estimate
+
+| Domain                        | Example Frameworks                                                       | Estimated # Frameworks |
+|-------------------------------|---------------------------------------------------------------------------|-------------------------|
+| **Client Deep Dives**         | Peer comparison, strategic focus analysis, financial health check        | 10                      |
+| **Opportunity Identification**| Financing needs detector, M&A readiness scoring, liquidity stress mapping| 20                      |
+| **Product Matching**          | Hedging suitability, leasing vs buying analyzer, receivables financing fit| 15                      |
+| **Risk Management**           | Leverage stress test, covenant breach early warning, counterparty risk    | 15                      |
+| **Portfolio and Team Management** | RM portfolio health tracker, cross-sell mapping, wallet share analyzer | 10                      |
+| **Macroeconomic Linkages**    | Sensitivity to rates, commodity exposure analyzer, geopolitical trigger detection | 10              |
+| **Execution Readiness**       | Term sheet fit check, pricing range estimator, syndicate strategy helper | 10                      |
+| **Post-Deal Monitoring**      | Covenant compliance tracker, margin erosion watchlist, facility utilization analyzer | 10             |
+| **TOTAL** | All frameworks | **100** |
+
+
 #### MVP-1 Surface Area 
 
 3 frameworks. 
