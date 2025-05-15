@@ -294,7 +294,7 @@ class StructuredDocument:
 Agent Memory has 3 components: 
 1. Long Term Memory 
 2. Short Term Memory 
-3. Feedbcak Loop - HOw to change memory content / structures over time based on user feedback
+3. Feedback Loop - HOw to change memory content / structures over time based on user feedback
 
 #### Concept - Long Term Memory 
 
@@ -392,41 +392,79 @@ For example:
  
 #### Concept - Short Term Memory
 
-STM will need to cater to the Conversation right now so far. In Langgraph this is implemented via 
+Short-Term Memory (STM) supports the active conversation and is scoped to a single chat session. It incldues: 
+1. The ongoing conversation – full message history or a compressed summary if the dialogue is long
+2. Retrievals from Long-Term Memory (LTM) – contextual inserts to enrich the conversation with relevant past knowledge
+3. Working notes or intermediate state – task-specific variables, flags, or tool outputs that guide multi-step reasoning within the session
 
-**Context Window**
-Retrieval System for one shot query. 
+In LangGraph, STM is implemented through:
+1. State persistence within a thread
+  - A thread represents one conversational session.
+  - The state includes the chat messages and can optionally store metadata (e.g., user ID, intent, timestamp).
+2. Checkpoints at each node
+- Each node in the graph can persist and modify the shared state
+- This allows consistent memory flow as the conversation progresses through different stages.
 
-**Attention Mechanism**
-The attention mechanism is the internal prioritization system of the LLM.
-It tells the model:
-"Out of all these tokens in the context window…
-which ones matter more for generating the next word?"
-
-How is it done: 
-1. Injecting "Headers and Labels" - After the chunk is retrieved 
-2. Positoning: Position the most relevant information as close as possible to the user query or task prompt to ensure the LLM focuses on it during reasoning.
-  - This is done by a.) Score or tag relevance of each chunk b). Sort by score 
-3. Explicit Instruction - When the task is ambiguous, need to standardize response or offer interpretation (not just re-statement) 
-  e.g. Please compare **XYZ Ltd’s profitability** to that of its peers based on:
-- EBITDA Margin
-- Net Profit Margin
-4. Formatting - Like adding bullet points, section headings, callout / labels, spacing / separators
+**Context Window** - The limit of STM
+This is the immediate span of information (or tokens) the model can "see". LLMs have Context window limits - we must carefully optimize what gets included. 
 
 **Token Management**
-Princple: How to fit everything that matters into a limited context window — without losing reasoning quality.
+Principle: How to fit everything that matters into a limited context window — without losing reasoning quality.
 |Technique | What It Does | When to Use|
 |----------|--------------|------------|
 |1. Prioritize & Truncate | Sort chunks by relevance, include top N | When you have too many memory chunks|
 |2. Summarize | Condense older or verbose content | For long past chats or multiple documents|
 |3. Stage Input | Inject memory in multiple turns (multi-step prompt) | For blueprints that work step-by-step|
-|4. Drop Irrelevant | Filter out entire memory types if not needed | E.g., don’t include call reports if task is numeric|
+|4. Drop Irrelevant | Filter out entire memory types if not needed | E.g., don’t include call reports if the task is numeric|
 
 
+**Optimising the LLMs' Attention Mechanism**
+Once you've selected the most relevant tokens to include in the context window, the next step is to guide the model's attention to what matters most.
 
+The attention mechanism is the model's internal way of prioritizing information within the context window. It effectively asks:
+
+*"Given all this information in the Context, which ones should I focus on to generate my response?"*
+
+You can optimize what the model attends to by:
+1. Injecting "Headers and Labels" 
+  - Add structure to retrieved chunks (e.g., ## Last Deal Summary, **Client Preferences**) to signal meaning and draw focus.
+2. Positoning: Place the most relevant content closest to the user query or prompt.
+  - Score and rank chunks by relevance
+  - Sort accordingly before injecting into the prompt
+3. Instruction Framing: When the user’s request is broad or ambiguous, provide framing to guide the model's reasoning.Example:
+  - Compare XYZ Ltd’s profitability to peers using EBITDA Margin and Net Profit Margin
 
 ### Concept - Feedback Loop 
 
+A. In-Conversation Feedback Loop: Real-time adjustments during a single interaction:
+  1. Memory Management: "Remember this" → promote to long-term memory
+  2. Tone, Format, Detail Level
+      "Can you be more concise?" → switch to summary mode
+      "Give me more numbers" → increase data density in responses
+  3. Procedural Feedback: Edit sequence of steps / logic 
+      That’s not the right sequence → correct the steps used in a blueprint
+      You should check peer metrics before suggesting financing 
+In conversation feedback is mosly down to the capabilities of the LLM. 
+
+B. Out-of-Conversation Feedback Loop: Learning that persists across sessions, for the same user or across users:
+  1. User-Specific Preferences - Like tone, Customize format (e.g., tables vs. bullet points)
+      via repeated user instruction 
+  2. Global Memory Rules (applied across users or agents)
+      Adjust procedural logic for commonly corrected flows (e.g., pitch deck order)
+  
+Out-of-conversation feedback loop implementation strategies:
+1. Prompt Editing: Templated prompts with injected feedback-based modifiers, like:  
+    preferred_structure = "summary → table → interpretation"
+2. Edit the Graph-based Blueprints: Define the agent’s task flow (e.g., in LangGraph)
+   Enable deeper behavioral change by structurally adapting reasoning steps — such as reordering tools or inserting logic — 
+   Higher risk but allows true procedural memory evolution
+
+#### MVP-1 Surface Area 
+
+1. Short Term memory: Messages state (langgraph) 
+2. Long term memory: InMemory store (langgraph). 
+  - Namespaces: `client`
+        client: [client name, ticker(s), {peers: dict of name, ticker}, {saved_analysis: analysisname, exec_date and time, Output: (link)}
 
 ### 2. Frameworks
 
