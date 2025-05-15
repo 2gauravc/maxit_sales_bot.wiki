@@ -6,6 +6,10 @@ Maxit will offer the full range of Corporate Banking Intelligence across Industr
 
 ### MVP-1 Surface Area 
 
+In MVP-1 Maxit will have access to SEC Agent with basic information about Filings & Financials. It will cover US Listed entities. 
+
+### Subsequent MVP
+
 **Industries**
 
 | Industry                       | Why It’s Included                                                   |
@@ -76,43 +80,361 @@ Maxit will have a fictitious team of RMs and Team Heads.
 
 Maxit design has the following constructs. 
 
-### 1. Agents 
+### 1. Chat UI 
+
+#### Concept 
+Since Maxit is a conversational system it will have only a chat UI frontend. 
+The final UI for Maxit will be OpenWebUI
+
+#### MVP-1 Surface Area 
+Langraph Studio. Although this is a debugging tool, it serves as a UI too. 
+
+### 2. Agent Orchestration Framework 
+
+Langgraph. 
+
+
+### 3. Agents 
 
 #### Concept 
 
 In Maxit, an **Agent**  is a **LangGraph-based planner** that interprets user queries, manages memory, and delegates tasks. 
 
-The **Agent** may invoke other **Sub-Agents** (also **LangGraph-based planners**). 
+This means that the **Agents** are
+1. Orchestrators; not doers 
+2. They detect intent (framework_id) and route dynamically to frameworks 
+
+The **Agent** may invoke other [Frameworks](#2-frameworks) **Sub-Agents** - for example peer comparison framework. [Frameworks](#2-frameworks) are also **LangGraph-based planners**. 
 
 Maxit will eventually evolve into a Multi Agent System (MAS) - like the picture below. 
 <img src="images/agentic_layers.jpeg" alt="Image Description" width="400" height="200">
 
-The 'Planner' (or 'Agent') layer will be role based - e.g. `RM-Agent`. 
 
-The 'Sub-Agents' layers isn't frozen as yet - it can be configured as multiple tiers based on: 
-a) Domain - Client, Industry, Relationship, Macroeconomy OR 
-b) Function - e.g Annual Report Processing Agent. 
-c) Analytical workflows like 'peer_comparison' or 'financing_needs_detector'.
+- The 'Planner' (or 'Agent') layer will be role based - e.g. `RM-Agent`. 
+- The 'Sub-Agents' layers isn't frozen as yet - there could be more layers of sub-agents eventually based on: 
+  a) Domain - Client, Industry, Relationship, Macroeconomy OR 
+  b) Function - e.g Annual Report Processing Agent. 
+  c) Analytical workflows like 'peer_comparison' or 'financing_needs_detector'.
 
 #### MVP-1 Surface Area 
 
-a) Maxit will have 1 'Agent' to begin with - the `RM Agent`
-b) Analytical workflows like 'peer_comparison' will be 'Sub-agents'. Refer [Frameworks](#2-frameworks) for more on these analytical workflows
+b) 1 'Agent Layer' Agent: SEC Filing Agent
 
-Both 'Agent' and 'Sub_agent' will be implemented using LangGraph. 
+#### MVP-2 and beyond 
+a) 1 'Planner Layer' Agent: The `RM Agent`
+a) Analytical workflows like 'peer_comparison' will also be 'Sub-agents'. Refer [Frameworks](#2-frameworks) for more on these analytical workflows
+
+
+#### Code Construct 
+As per [Langgraph Framework](https://langchain-ai.github.io/langgraph/tutorials/introduction/)
+
+### 4. Tools 
+
+#### Concept 
+
+Usage of tools in Maxit is different from the typical orchestrator agent. 
+
+- Typical Orchestrator Agent uses tools (RAG, web search, calculators) to directly answer user prompts in a flat, reactive way — it’s both planner and executor
+- Maxit Orchestrator Agent uses tools mainly for one-off lookups; for analytical queries, it delegates to frameworks and blueprints that own the reasoning and tool invocation
+- This separation ensures Maxit can scale structured reasoning without bloating the Orchestrator with complex execution logic.
+Executable functions Maxit can invoke during task execution, reasoning, or interaction
+
+#### 🔧 Maxit Tool Categories
+
+| Category                 | Purpose                                                                      | Example Tools                                                                 |
+|--------------------------|------------------------------------------------------------------------------|--------------------------------------------------------------------------------|
+| **Data Pipelines**           | Retrieve, parse, and structure raw information from internal or external sources | `fetch_data()`, `extract_sections()`, `convert_to_schema()`                    |
+| **Execution Tools**      | Generate, execute, or reason using models and logic flows                   | `run_blueprint()`, `fill_prompt()`, `generate_from_model()`, `invoke_task()`   |
+| **Policy & Governance Tools** | Enforce internal rules, access control, licensing, and compliance         | `evaluate_policy()`, `check_license_rules()`, `enforce_namespace_scope()`      |
+| **Shared Service Tools** | Lookups and utilities that span namespaces or entities                      | `resolve_customer()`, `get_peers()`, `get_ownership_tree()`                    |
+| **Action Tools**         | Trigger downstream effects or user-facing results                           | `trigger_action()`, `log_action_outcome()`, `start_teams_chat()`, `save_to_intelligence()` |
+| **Monitoring & Validation Tools** | Log outputs, evaluate quality, and enable feedback loops                 | `log_output_score()`, `send_to_opik()`, `track_eval_metric()`                  |
+| **Memory Tools**         | Access long-term memory or recall relevant past context                     | `get_memory_snapshot()`, `recall_related_deals()`, `retrieve_call_reports()`   |
+
+They are modular, stateless, and shared across agents and services.
+
+#### MVP-1 Surface Area 
+
+| **Category**              | **Tools**                                                                                          |
+|--------------------------|-----------------------------------------------------------------------------------------------------|
+| Data Pipelines  |   None |
+| Execution Tools | 1) web search<br>2) get_ticker_given_name<br>3) get_cik<br>4) get_latest_filings<br>5) get_financial_statement (cash flow, bs, income statement) |
+| Memory Tools     |   1) save_client_memory<br>2) get_client_info<br> 3) update_client_info |
+| Observability Tools  |None|
+| Policy & Governance Tools | None       |
+| Action Tools          | None           |
+|Utility (Common) Tools| None|
+
+### 5. Actions 
+
+#### Concept 
+Agent needs to act. 
+
+✅ Tasks = Maxit’s “brain” (analysis, reasoning)
+✅ Actions = Maxit’s “arms & legs” (doing, triggering, executing)
+
+Action examples
+: 
+1. Save to Client Intelligence - As interesting analysis 
+2. Save to Client Intelligence - As Opportunity 
+3. Start a Teams chat (with..)
+4. Send email with this analysis 
+5. Schedule a  meeting to talk about this (with..)
+6. Prepare a pitch deck (financing) 
+
+#### MVP-1 Surface Area 
+
+None. 
+
+### 6. Data  
+
+#### Concept 
+
+Data is central to intelligence. 
+
+
+#### MVP-1 Surface Area 
+
+6 data sources.
+
+|Sr.| Source Type        | Frequency | Format          | Use Cases                                      |
+|---| ------------------ | --------- | --------------- | ---------------------------------------------- |
+|1.| ARs (EDGAR)        | Annual    | PDF / JSON      | Peer/debt benchmarking                         |
+|2.| Internal C360      | Quarterly | JSON / CSV      | Customer baseline                              |
+|3.| News Headlines | Daily     | Title + Summary | Triggers, sentiment, risk/opportunity insights |
+|4.| Stock Prices  | Daily     | Ticker + Values | Volatility detection, peer ranking             |
+|5.| Simulated Txns | Weekly    | JSON / CSV      | WC stress, cash flow, internal behavior trends |
+|6.| Call report | Adhoc     | text (via chat)      | Financing Need |
 
 #### Code Construct 
 
-See [this notebook](https://github.com/2gauravc/maxit_sales_bot/blob/main/notebooks/lang-subgraph.ipynb)
+Data will have the following code constructs: 
 
-References: 
-- [LangGraph sub agents](https://www.youtube.com/watch?v=Z8l7C031xkM) for more
+1. Data Sources: e.g. External source S&P 
+2. Data Ingestor - Fetches raw data from source 
+3. Extraction Template - Defines an extraction schema from a source (e.g. Extraction tempalte for Annual Report)
+4. Template Runner - Processes raw data to populate the Extraction Template (e.g. Popualte Hedging Notional Field from Annual Report) 
+5. Structured Document - The final structured output — a clean, consistent, machine-usable document based on the template (e.g., a JSON object with all extracted fields neatly populated)
+
+##### Data Sources Code Construct
+
+```python
+class DataSource:
+    def __init__(self, source_id: str, source_type: str, frequency: str, format: str, use_cases: list):
+        self.source_id = source_id  # e.g., "external/ar"
+        self.source_type = source_type  # e.g., "Annual Reports"
+        self.frequency = frequency  # e.g., "Annual"
+        self.format = format  # e.g., "PDF"
+        self.use_cases = use_cases  # e.g., ["peer_benchmarking", "debt_analysis"]
+```
+
+##### Data Ingestor Code Construct
+
+```python
+class DataIngestor:
+    def __init__(self, source: DataSource):
+        self.source = source
+
+    def fetch(self, entity_id: str, date_range: str) -> str:
+        # Downloads raw file or pulls API data
+        return "/tmp/ar_AVGO_2024.pdf"
+```
+
+##### ExtractionTemplate Code Construct 
+
+```python
+class ExtractionTemplate:
+    def __init__(self, template_id: str, name: str, fields_to_extract: list, applicable_source: str, industry_scope: list = None):
+        self.template_id = template_id
+        self.name = name
+        self.fields_to_extract = fields_to_extract  # e.g., ["total_revenue", "debt_to_equity"]
+        self.applicable_source = applicable_source  # e.g., "external/ar"
+        self.industry_scope = industry_scope or []
+```
+
+##### TemplateRunner Code Construct 
+
+```python
+class TemplateRunner:
+    def __init__(self, template: ExtractionTemplate):
+        self.template = template
+
+    def run(self, file_path: str) -> dict:
+        # Load raw file
+        parsed_doc = extract_sections(file_path, sections=["MD&A", "Financials"])
+        results = {}
+        for field in self.template.fields_to_extract:
+            results[field] = llm_extract_field(parsed_doc, field)
+        return results
+```
+
+##### StructuredDocument Code Construct
+
+```python
+class StructuredDocument:
+    def __init__(
+        self,
+        entity_id: str,
+        source: str,
+        year: int,
+        template_id: str,
+        extracted_fields: dict,
+        namespace: str
+    ):
+        self.entity_id = entity_id
+        self.source = source  # Original file source or reference
+        self.year = year
+        self.template_id = template_id
+        self.extracted_fields = extracted_fields
+        self.namespace = namespace  # NEW: Used for storage, retrieval, access
+```
+
+### 7. Memory 
+
+Agent Memory has 3 components: 
+1. Long Term Memory 
+2. Short Term Memory 
+3. Feedbcak Loop - HOw to change memory content / structures over time based on user feedback
+
+#### Concept - Long Term Memory 
+
+Long Term Memory is about 
+1) What to remember?
+2) When to update? 
+3) When to retrieve? 
+4) What to retrieve? 
+5) Consolidating memory over time 
+
+**1) What to remember? (Vertical) Domains** 
+
+1. Client (RM Agent or its sub-Agent)
+2. Relationship (RM Agent) 
+    - Opportunities (pursuing) 
+    - Deals (ongoing, past)
+    - Call Reports (past interactions) 
+3. Product (Product Agent or its sub-Agent)
+    - Differentiators (bank) 
+    - Opportunities (product level)
+4. Strategy (Strategy Agent or its sub-Agent) 
+    - Proposition 
+    - Differentiators (Bank) 
+    - Opportunities (Product, Strategic) 
+5. Case Studies (Team Lead Agent or its sub-Agent)
+6. User (Preferences, Previous Chats via User Context Agent or its sub-agent)
+7. Industry (Industry Agent or its sub-agent)
+8. Macroeconomic (Macroeconomic Agent or its sub-Agent)
+
+**1) What to remember? (Horizontal) Modalities** 
+1. Episodic - decide persistence window 
+2. Semantic - Domain knowledge (including compliance requirements)
+3. Procedural - Fluidity vs. structure 
+
+**2) When to update**
+
+<img src="images/ltm_update.JPG" alt="Image Description" width="400" height="300">
+
+Updating long-term memory is driven by *relevance, persistence, and change*. 
+
+Updates should occur when new information is significant enough to influence future reasoning or decisions—such as a new client deal, a product opportunity, or a strategic shift. 
+
+- Episodic memory, updates are triggered by event completion (e.g., end of a client call), with a configurable persistence window. 
+- Semantic memory, updates follow the emergence of new validated knowledge (e.g., product differentiators or industry trends)
+- Procedural memory evolves with repeated successful workflows or explicit human feedback. 
+
+Long Term memory is implemented via stores such as Postgreql or MongoDB. 
+
+**3) When to retrieve from Long Term Memory?** 
+
+The bot must recognize key moments where past context, domain knowledge, or prior interactions enhance its response
+1) Task initiation based on intent detection. Refer Frameworks
+2) User clarification - based on Retrieval cues (e.g. terms like "earlier", "last time", "previous deal")
+
+Timely retrieval ensures continuity, relevance, and depth in reasoning, without overloading each step with unnecessary recall. 
+
+**4) What to retrieve from Long term Memory**
+
+The agent must retrieve the most relevant memory chunks to support the current task, without introducing noise. This is typically handled through Retrieval-Augmented Generation (RAG) or similar mechanisms, which use:
+
+- Vector similarity search – matching user queries against embedded memory chunks
+- Query rewriting – reframing the user input to improve retrieval precision
+- Metadata filtering – narrowing retrieval by tags like client, date, or topic
+- Contextual scoring – ranking results based on task type, recency, or frequency
+- Retrieval constraints – limiting results to top-K or domain-specific namespaces
+
+For example:
+
+```text
+[User Query]
+→ "What was XYZ Ltd’s EBITDA margin in FY23?"
+     ↓
+[What data is relevant?]
+  → Entity: XYZ Ltd  
+  → Metric: EBITDA margin  
+  → Year: FY23  
+  → Namespace needed: `external/ar/company/xyz` (Annual Report)
+     ↓
+[Memory Retriever / Namespace Access]
+  → Hits LTM index for:
+   - Latest AR metadata
+   - Structured financials extracted from PDF
+   - Validates user has access to `external/ar/...`
+     ↓
+[Relevant chunks fetched from LTM]
+  → Retrieved memory object:
+```
+**5) How to consolidate memory over time?**
+
+1. Transfer from one modality to another
+    - What to transfer from Episodic to Semantic or Procedural memory 
+2. What to forget?
+    - Time based decay (e.g. TTL)
+    - Drop low value chat sessions " logged in but didn't do much"
+ 
+#### Concept - Short Term Memory
+
+STM will need to cater to the Conversation right now so far. In Langgraph this is implemented via 
+
+**Context Window**
+Retrieval System for one shot query. 
+
+**Attention Mechanism**
+The attention mechanism is the internal prioritization system of the LLM.
+It tells the model:
+"Out of all these tokens in the context window…
+which ones matter more for generating the next word?"
+
+How is it done: 
+1. Injecting "Headers and Labels" - After the chunk is retrieved 
+2. Positoning: Position the most relevant information as close as possible to the user query or task prompt to ensure the LLM focuses on it during reasoning.
+  - This is done by a.) Score or tag relevance of each chunk b). Sort by score 
+3. Explicit Instruction - When the task is ambiguous, need to standardize response or offer interpretation (not just re-statement) 
+  e.g. Please compare **XYZ Ltd’s profitability** to that of its peers based on:
+- EBITDA Margin
+- Net Profit Margin
+4. Formatting - Like adding bullet points, section headings, callout / labels, spacing / separators
+
+**Token Management**
+Princple: How to fit everything that matters into a limited context window — without losing reasoning quality.
+|Technique | What It Does | When to Use|
+|----------|--------------|------------|
+|1. Prioritize & Truncate | Sort chunks by relevance, include top N | When you have too many memory chunks|
+|2. Summarize | Condense older or verbose content | For long past chats or multiple documents|
+|3. Stage Input | Inject memory in multiple turns (multi-step prompt) | For blueprints that work step-by-step|
+|4. Drop Irrelevant | Filter out entire memory types if not needed | E.g., don’t include call reports if task is numeric|
+
+
+
+
+### Concept - Feedback Loop 
 
 
 ### 2. Frameworks
 
 #### Concept 
-Agents will own and execute **Frameworks**. A framework is a high-level intent-driven workflow or analysis strategy. 
+
+Agents will own and execute **Frameworks**. 
+
+A framework is a high-level intent-driven workflow or analysis strategy. 
 
 For example: 
 - Peer Comparison
@@ -122,7 +444,7 @@ For example:
 
 Estimate a total of ~100 frameworks for a typical CIB. 
 
-## 🧠 CIB Framework Universe Estimate
+#### CIB Framework Universe Estimate
 
 | Domain                        | Example Frameworks                                                       | Estimated # Frameworks |
 |-------------------------------|---------------------------------------------------------------------------|-------------------------|
@@ -424,13 +746,52 @@ Procedural example for Blueprint:
 }
 ```
 
-### 5. Data  
+
+
+### 6. Namespaces 
 
 #### Concept 
 
-Blueprints will need Data as input in order to process and generate an output. 
+Data will live in Namespaces. Think of it like folder - e.g. `/internal/customer`
 
-Data dependency is a shared responsibility between Task and BLueprint. The data dependency is defined in the Task first:     
+Data namespaces are structured labels that define logical boundariesfor different types of data used by agents, tasks, and blueprints. They serve the following purposes:
+
+**Purpose of namespaces** 
+
+1. Logical Organization: Cleanly group data by context (e.g., customer, product, industry)
+2. Access Control & Governance: Enforce who can access what using namespace boundaries
+3. Memory Scoping & Retrieval: Allow agents to query and write memory within bounded contexts
+E.g., get_all_insights(customer_id) → hits only one subtree
+4. Lifecycle & Retention: Namespaces allow differentiated expiry, versioning, and audit policies. Example: Chat logs (user/sessions/...) may have shorter TTLs than strategic insights
+5. Observability & Logging: Events can be tagged by namespace, enabling:Audit trails, Usage analytics and Error tracing per domain
+
+**Namespace vs. Physical Storage** 
+Namespaces are logical addresses used to organize and control access to data, while storage refers to the physical layout of the data (e.g., tables, files).
+The namespace guides how and where data is accessed, not where it's physically stored.
+
+C360 data for all customers may live in a single table, but each row is accessed via a namespace like internal/customer/{cust_id}/c360. For example: 
+
+`get("internal/customer/1234/c360")` translates to: 
+
+`SELECT * FROM c360_table WHERE cust_id = '1234'`
+
+
+**Design** 
+- Level 1: 2 `internal/` and `external/`
+  - `internal/` and `external/` namespaces are kept separate due to separate authorization rules 
+  - If `internal/` and `external/` data is combined to generate insights, the combined results will be stored in the `internal/` namespace
+
+- Level 2: Anchor on primary subject of reasoning 
+  - Possible values - `customer`, `product`, `industry`, `macro`, `thematic` (strategy), `user`, `insights` (since insights can cut across multiple entities)
+  - Keep insight types as leaf nodes under that subject
+- Group by context of use – e.g., customer-facing, product-facing, etc.
+- Predictable structure enables scalable retrieval and agent reasoning
+
+
+**Data Governance via namespaces**
+Namespaces are strongly linked to [Long Term Memory](#long-term-memory) design. 
+
+Blueprints will need Data as input in order to process and generate an output. Data dependency is a shared responsibility between Task and BLueprint. The data dependency is defined in the Task first:     
 
 a) Tasks declare the data requirements — so the system can validate, orchestrate, and explain before execution    
 b) e.g Tasks say:
@@ -467,133 +828,6 @@ f) Blueprint responsibility (procedural)
   - Picks best ones based on: Recency Completeness, Licensing
   - May even fallback or skip peers based on policy (e.g. Peer X's AR exists, but RM A cannot use it, OR Task requires summarization that the content license does not permit)
 
-
-#### MVP-1 Surface Area 
-
-6 data sources.
-
-|Sr.| Source Type        | Frequency | Format          | Use Cases                                      |
-|---| ------------------ | --------- | --------------- | ---------------------------------------------- |
-|1.| ARs (EDGAR)        | Annual    | PDF / JSON      | Peer/debt benchmarking                         |
-|2.| Internal C360      | Quarterly | JSON / CSV      | Customer baseline                              |
-|3.| News Headlines | Daily     | Title + Summary | Triggers, sentiment, risk/opportunity insights |
-|4.| Stock Prices  | Daily     | Ticker + Values | Volatility detection, peer ranking             |
-|5.| Simulated Txns | Weekly    | JSON / CSV      | WC stress, cash flow, internal behavior trends |
-|6.| Call report | Adhoc     | text (via chat)      | Financing Need |
-
-#### Code Construct 
-
-Data will have the following code constructs: 
-
-1. Data Sources: e.g. External source S&P 
-2. Data Ingestor - Fetches raw data from source 
-3. Extraction Template - Defines an extraction schema from a source (e.g. Extraction tempalte for Annual Report)
-4. Template Runner - Processes raw data to populate the Extraction Template (e.g. Popualte Hedging Notional Field from Annual Report) 
-5. Structured Document - The final structured output — a clean, consistent, machine-usable document based on the template (e.g., a JSON object with all extracted fields neatly populated)
-
-##### Data Sources Code Construct
-
-```python
-class DataSource:
-    def __init__(self, source_id: str, source_type: str, frequency: str, format: str, use_cases: list):
-        self.source_id = source_id  # e.g., "external/ar"
-        self.source_type = source_type  # e.g., "Annual Reports"
-        self.frequency = frequency  # e.g., "Annual"
-        self.format = format  # e.g., "PDF"
-        self.use_cases = use_cases  # e.g., ["peer_benchmarking", "debt_analysis"]
-```
-
-##### Data Ingestor Code Construct
-
-```python
-class DataIngestor:
-    def __init__(self, source: DataSource):
-        self.source = source
-
-    def fetch(self, entity_id: str, date_range: str) -> str:
-        # Downloads raw file or pulls API data
-        return "/tmp/ar_AVGO_2024.pdf"
-```
-
-##### ExtractionTemplate Code Construct 
-
-```python
-class ExtractionTemplate:
-    def __init__(self, template_id: str, name: str, fields_to_extract: list, applicable_source: str, industry_scope: list = None):
-        self.template_id = template_id
-        self.name = name
-        self.fields_to_extract = fields_to_extract  # e.g., ["total_revenue", "debt_to_equity"]
-        self.applicable_source = applicable_source  # e.g., "external/ar"
-        self.industry_scope = industry_scope or []
-```
-
-##### TemplateRunner Code Construct 
-
-```python
-class TemplateRunner:
-    def __init__(self, template: ExtractionTemplate):
-        self.template = template
-
-    def run(self, file_path: str) -> dict:
-        # Load raw file
-        parsed_doc = extract_sections(file_path, sections=["MD&A", "Financials"])
-        results = {}
-        for field in self.template.fields_to_extract:
-            results[field] = llm_extract_field(parsed_doc, field)
-        return results
-```
-
-##### StructuredDocument Code Construct
-
-```python
-class StructuredDocument:
-    def __init__(
-        self,
-        entity_id: str,
-        source: str,
-        year: int,
-        template_id: str,
-        extracted_fields: dict,
-        namespace: str
-    ):
-        self.entity_id = entity_id
-        self.source = source  # Original file source or reference
-        self.year = year
-        self.template_id = template_id
-        self.extracted_fields = extracted_fields
-        self.namespace = namespace  # NEW: Used for storage, retrieval, access
-```
-
-
-### 6. Namespaces 
-
-#### Concept 
-
-Data will live in Namespaces.
-
-Data namespaces are structured labels that define the logical boundaries, access rules, and retrieval scope for different types of data used by agents, tasks, and blueprints.
-
-Each namespace is:
--Associated with a domain-specialist agent
--Agents can have:
-  -Read access to other domains
-  -Write/update authority for their own namespace(s)
-
-Examples of namespaces:
-| Namespace	| Description |
-|-----------|-------------|
-|external/ar|	Public annual reports|
-|external/news|	Curated or scraped news articles|
-|internal/c360|	Internal structured customer data|
-|internal/txn |	Transaction data (e.g., payments, usage, trade data)|
-|internal/insights|	Generated insights and blueprints outcomes|
-|internal/insights/customer/<cust-id>|Insights generated for a given customer|
-|internal/insights/industry/<industry-id>|Insights generated for a given industry|
-|internal/users/<rm-id>	| Shared workspace or saved insights for a specific RM. RMs scratchpad|
-
-Notes: 
-- internal/ and external/ namespaces are kept separate due to separate authorization rules 
-- If internal/ and external/ data is combined to generate insights, the combined results will be stored in the internal/ namespace
 
 
 #### MVP-1 Surface Area 
@@ -665,21 +899,6 @@ Designed to support resolution, retrieval, policy evaluation, and orchestration
 
 **To do. This needs to be structured as classes/methods or modules/functions, or microservce/action.** 
 
-### 9 . Actions 
-
-Agent needs to act. 
-
-✅ Tasks = Maxit’s “brain” (analysis, reasoning)
-✅ Actions = Maxit’s “arms & legs” (doing, triggering, executing)
-
-Action examples
-: 
-1. Save to Client Intelligence - As interesting analysis 
-2. Save to Client Intelligence - As Opportunity 
-3. Start a Teams chat (with..)
-4. Send email with this analysis 
-5. Schedule a  meeting to talk about this (with..)
-6. Prepare a pitch deck (financing) 
 
 ### 10. Maxit Reasoning Framework (MRF) 
 *Generic flow of the bot's response to a user question*
@@ -690,6 +909,7 @@ Reasoning framework triggers when the user asks a question.
 
 **Reasoning framework features**
 
+0. Identifies user persona - based on user_id and a lookup table of roles. Loads the right agent based on user persona 
 1. Caters to single shot answers "Who is the CFO of Micron" as well as multi step framework (like debt profile analysis) 
 2. Has "reasoning checkpoints" - A planned pause in the logic flow to evaluate a critical decision — often involving multiple factors or validators. May involve a human or may be automated (e.g Framework Selection)
 3. Has "Circuit Breakers" - A reactive interruption that kicks in when something goes wrong or confidence is too low — to prevent automated action. Has to invovle human (e.g. "No data to evaluate framework) 
@@ -697,7 +917,8 @@ Reasoning framework triggers when the user asks a question.
 
 **Steps in the reasoning framework**
 
-1. It starts with a user query. 
+0. user_id -> persona. load the right agent 
+1. User enters a query. 
 2. First it triggers a 'Query Type Classifier' 
 3. This determines if the query is 'factual' meaning single shot lookup and answer or 'analytical' which needs a multi step workflow 
 
@@ -783,139 +1004,6 @@ flowchart TD
 ```
 
 
-## 11. Memory 
-
-### Long Term Memory 
-
-**Use Cases**
-
-1. Client (RM Agent or its sub-Agent)
-2. Relationship (RM Agent) 
-    - Opportunities (pursuing) 
-    - Deals (ongoing, past)
-    - Call Reports (past interactions) 
-3. Product (Product Agent or its sub-Agent)
-    - Differentiators (bank) 
-    - Opportunities (product level)
-4. Strategy (Strategy Agent or its sub-Agent) 
-    - Proposition 
-    - Differentiators (Bank) 
-    - Opportunities (Product, Strategic) 
-5. Case Studies (Team Lead Agent or its sub-Agent)
-6. User (User Context Agent or its sub-agent)
-7. Industry (Industry Agent or its sub-agent)
-8. Macroeconomic (Macroeconomic Agent or its sub-Agent)
-
-**Types** 
-
-1. Episodic - decide persistence window 
-2. Semantic - Domain knowledge (including compliance requirements)
-3. Procedural - Fluidity vs. structure 
-
-### Short Term Memory
-
-STM will need to cater to:  
-
-1. Step being done right now 
-    E.g. for Blueprint `rev_compare_semis_v1` it will need to load revenue of entity and peers 
-    For one shot query like "Who is the CFO of Micron?" the relevant chunks from below to be loaded: 
-      - LTM : Client -> Semantic > Key people 
-      - AR 
-2. Conversation so far (summary) 
-3. Has something relevant been discussed / done before 
-
-
-**Context Window**
-Retrieval System for one shot query. 
-
-```text
-[User Query]
-→ "What was XYZ Ltd’s EBITDA margin in FY23?"
-
-     ↓
-
-[Reasoning Framework: one-shot]
-→ Detected as a factual, numeric lookup. No blueprint needed.
-
-     ↓
-
-[What data is relevant?]
-→ Entity: XYZ Ltd  
-→ Metric: EBITDA margin  
-→ Year: FY23  
-→ Namespace needed: `external/ar/company/xyz` (Annual Report)
-
-     ↓
-
-[Memory Retriever / Namespace Access]
-→ Hits LTM index for:
-   - Latest AR metadata
-   - Structured financials extracted from PDF
-   - Validates user has access to `external/ar/...`
-
-     ↓
-
-[Relevant chunks fetched from LTM]
-→ Retrieved memory object:
-```
-
-**Attention Mechanism**
-
-The attention mechanism is the internal prioritization system of the LLM.
-It tells the model:
-"Out of all these tokens in the context window…
-which ones matter more for generating the next word?"
-
-How is it done: 
-1. Injecting "Headers and Labels" - After the chunk is retrieved 
-2. Positoning: Position the most relevant information as close as possible to the user query or task prompt to ensure the LLM focuses on it during reasoning.
-  - This is done by a.) Score or tag relevance of each chunk b). Sort by score 
-3. Explicit Instruction - When the task is ambiguous, need to standardize response or offer interpretation (not just re-statement) 
-  e.g. Please compare **XYZ Ltd’s profitability** to that of its peers based on:
-- EBITDA Margin
-- Net Profit Margin
-
-4. Formatting - Like adding bullet points, section headings, callout / labels, spacing / separators
-
-**Token Management**
-
-Princple: How to fit everything that matters into a limited context window — without losing reasoning quality.
-
-|Technique | What It Does | When to Use|
-|----------|--------------|------------|
-|1. Prioritize & Truncate | Sort chunks by relevance, include top N | When you have too many memory chunks|
-|2. Summarize | Condense older or verbose content | For long past chats or multiple documents|
-|3. Stage Input | Inject memory in multiple turns (multi-step prompt) | For blueprints that work step-by-step|
-|4. Drop Irrelevant | Filter out entire memory types if not needed | E.g., don’t include call reports if task is numeric|
-
-### Other aspects of  Memory
-
-Principle: How memory evolves over time 
-
-1. Retrieval System: Bring up right memories at the right time 
-    - Namespace-based lookup (structured)
-    - Chunk scoring + sorting (STM relevance) 
-    - Blueprint-aware retrieval
-    - Key based filtering (e.g. ClientID)
-2. Memory Consolidation: What to remember long term
-    - What to transfer from Episodic to Semantic or Procedural memory 
-    - Importance based - Evaluate significance of new information 
-    - Frequency based consolidation
-    - Explicit consolidation  - User says "remember this"
-    - Needs a "memory consolidation buffer" — intermediate memory where candidate knowledge is logged before promotion to semantic/procedural memory
-3. Memory Consolidation; What to forget?
-    - Time based decay
-    - Drop low value chat sessions " logged in but didn't do much"
-    - Have TTL with each blueprint (expires after that) 
-4. Integrate memory with agent reasoning 
-    - Context Preparation: Incorporate relevant memories into context window 
-    - In-process retrieval: Pull additional memories during reasoning process
-    - Post reponse consolidation: Indentify new information for storage based on user interaction 
-      - Was a new insight surfaced. 
-      - tagging of the chat (client, blueprint etc.)
-
-
-### Feedback Loop 
 
 
 
@@ -963,25 +1051,3 @@ Ties to other constructs:
 |Actions | Tag insights before saving as opportunity|
 |Security | Ensures validation doesn’t expose restricted sources|
 
-## 14. Tools 
-
-Usage of tools in Maxit is different from the typical orchestrator agent. 
-
-- Typical Orchestrator Agent uses tools (RAG, web search, calculators) to directly answer user prompts in a flat, reactive way — it’s both planner and executor
-- Maxit Orchestrator Agent uses tools mainly for one-off lookups; for analytical queries, it delegates to frameworks and blueprints that own the reasoning and tool invocation
-- This separation ensures Maxit can scale structured reasoning without bloating the Orchestrator with complex execution logic.
-Executable functions Maxit can invoke during task execution, reasoning, or interaction
-
-### 🔧 Maxit Tool Categories
-
-| Category                 | Purpose                                                                      | Example Tools                                                                 |
-|--------------------------|------------------------------------------------------------------------------|--------------------------------------------------------------------------------|
-| **Data Tools**           | Retrieve, parse, and structure raw information from internal or external sources | `fetch_data()`, `extract_sections()`, `convert_to_schema()`                    |
-| **Execution Tools**      | Generate, execute, or reason using models and logic flows                   | `run_blueprint()`, `fill_prompt()`, `generate_from_model()`, `invoke_task()`   |
-| **Policy & Governance Tools** | Enforce internal rules, access control, licensing, and compliance         | `evaluate_policy()`, `check_license_rules()`, `enforce_namespace_scope()`      |
-| **Shared Service Tools** | Lookups and utilities that span namespaces or entities                      | `resolve_customer()`, `get_peers()`, `get_ownership_tree()`                    |
-| **Action Tools**         | Trigger downstream effects or user-facing results                           | `trigger_action()`, `log_action_outcome()`, `start_teams_chat()`, `save_to_intelligence()` |
-| **Monitoring & Validation Tools** | Log outputs, evaluate quality, and enable feedback loops                 | `log_output_score()`, `send_to_opik()`, `track_eval_metric()`                  |
-| **Memory Tools**         | Access long-term memory or recall relevant past context                     | `get_memory_snapshot()`, `recall_related_deals()`, `retrieve_call_reports()`   |
-
-They are modular, stateless, and shared across agents and services.
